@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@plugin "daisyui";
+
+body {
+  font-family: sans-serif;
+  /*color: black;*/
+}
+
+input::placeholder {
+  /*color: black;*/
+  opacity: 0.5;
+}
