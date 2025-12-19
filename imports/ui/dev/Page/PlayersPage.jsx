@@ -1,8 +1,10 @@
 import React, {useEffect, useState} from "react";
-import {Meteor} from "meteor/meteor";
 import {TEAMS} from "../../../api/battles/enums";
 
-import getTotal from "../../../../hooks/getTotal";
+import getTotal from "../../../../functions/getTotal";
+import TableNav from "./TableNav";
+import {deleteButton, editButton, resetPasswordButton} from "../buttons/actionButtons";
+import {resetPasswordSVG} from "../buttons/svg/actionButtonSVG";
 
 const PlayersPage = () => {
     const [players, setPlayers] = useState([])
@@ -12,6 +14,10 @@ const PlayersPage = () => {
     const [amountPerPage, setAmountPerPage] = useState(5)
 
     useEffect(() => {
+        getPlayers()
+    }, [page, amountPerPage]);
+
+    function getPlayers() {
         Meteor.call('getPlayers', page, amountPerPage, (error, result) => {
             if(result) {
                 console.log('Players Found:', result);
@@ -21,23 +27,32 @@ const PlayersPage = () => {
                 console.error(error)
             }
         });
-    }, [page]);
+    }
+
+    function deletePlayer(id) {
+        Meteor.call('deletePlayer', id)
+        getPlayers()
+    }
 
     const changePage = (pageNumber) => {
         setPage(pageNumber)
     }
+    function changeAmount(number) {
+        setAmountPerPage(number)
+    }
     
     return (
         <>
-            <div className="overflow-x-auto rounded-box border border-base-content/30 bg-base-100">
+            <div className="overflow-x-auto rounded-box border border-base-content/30 bg-base-100 h-105">
                 <table className="table">
                     {/* head */}
                     <thead>
                     <tr>
                         <th></th>
                         <th>Username</th>
+                        <th>Email</th>
                         <th>Team</th>
-                        <th>Last Login</th>
+                        <th>Actions</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -46,15 +61,16 @@ const PlayersPage = () => {
                             <tr className="hover:bg-base-300" key={player._id}>
                                 <th>{player._id}</th>
                                 <td>{player.username}</td>
+                                <td>{player.email}</td>
                                 <td>
                                     {player.team === TEAMS.SURVIVOR ?
                                         <div className="badge badge-soft badge-outline badge-primary">Survivor</div> :
                                         <div className="badge badge-soft badge-outline badge-success">Zombie</div>
                                     }
                                 </td>
-                                <td>123</td>
                                 <th>
-                                    <button className="btn btn-ghost btn-xs">details</button>
+                                    {resetPasswordButton({onClick: () => alert('edit')})}
+                                    {deleteButton({onClick: () => deletePlayer(player._id)})}
                                 </th>
                             </tr>
                         )
@@ -63,17 +79,8 @@ const PlayersPage = () => {
                 </table>
             </div>
             <br/>
-            <div className="join">
-                <button className={`join-item btn ${page <= 1 ? 'btn-disabled' : ''}`} onClick={() => changePage(page-1)}>«</button>
 
-                {page - 2 > 0 && <button className="join-item btn" onClick={() => changePage(page-2)}>{page - 2}</button>}
-                {page - 1 > 0 && <button className="join-item btn" onClick={() => changePage(page-1)}>{page - 1}</button>}
-                <button className="join-item btn btn-active">{page}</button>
-                {page + 1 <= totalPages && <button className="join-item btn" onClick={() => changePage(page+1)}>{page + 1}</button>}
-                {page + 2 <= totalPages && <button className="join-item btn" onClick={() => changePage(page+2)}>{page + 2}</button>}
-
-                <button className={`join-item btn ${page >= totalPages ? 'btn-disabled' : ''}`} onClick={() => changePage(page+1)}>»</button>
-            </div>
+            <TableNav page={page} totalPages={totalPages} changePage={changePage} changeAmount={changeAmount}/>
         </>
     )
 }

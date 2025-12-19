@@ -1,8 +1,13 @@
-import {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
+import {createRoot} from "react-dom/client";
 
+import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import * as turf from "@turf/turf";
 import {ZONECOLOR, ZONETYPE} from "../../../api/zones/enums";
+import DisinfectionZonePopup from "./popups/DisinfectionZonePopup";
+import DropOffZonePopup from "./popups/DropOffZonePopup";
+import ResupplyZonePopup from "./popups/ResupplyZonePopup";
 
 // import '/imports/styling/PopupStyle.css'
 
@@ -10,7 +15,7 @@ function MapZonesLayer({mapRef, zones}) {
   const [isZonesLoaded, setIsZonesLoaded] = useState(false);
 
   const popupLockedRef = useRef(null);
-  const hoveredFeatureIdRef = useRef(null);
+  const clickedFeatureIdRef = useRef(null);
 
   const map = mapRef.current
 
@@ -94,135 +99,84 @@ function MapZonesLayer({mapRef, zones}) {
 
     console.log('Layers Added');
 
-    // const popup = new mapboxgl.Popup({
-    //   closeButton: false,
-    //   closeOnClick: false
-    // });
-    //
-    // map.on('mouseenter', 'players', (e) => {
-    //   map.getCanvas().style.cursor = 'pointer';
-    //
-    //   const feature = e.features ? e.features[0] : null;
-    //   if (!feature) return;
-    //
-    //   const featureId = feature.id;
-    //
-    //   hoveredFeatureIdRef.current = featureId;
-    //
-    //   map.setFeatureState(
-    //       { source: 'players', id: featureId },
-    //       { hover: true }
-    //   );
-    //
-    //   const coordinates = feature.geometry.coordinates.slice();
-    //   const _id = feature.properties._id;
-    //   const username = feature.properties.username;
-    //   const team = feature.properties.team;
-    //
-    //   popup
-    //       .setLngLat(coordinates)
-    //       .setHTML(getPopupHTML(_id, username, team))
-    //       .addTo(map);
-    // });
-    //
-    // console.log('Interaction Added MouseEnter');
-    //
-    // map.on('mouseleave', 'players', (e) => {
-    //   map.getCanvas().style.cursor = '';
-    //
-    //   const hoveredFeatureId = hoveredFeatureIdRef.current
-    //
-    //   map.setFeatureState(
-    //       { source: 'players', id: hoveredFeatureId },
-    //       { hover: false }
-    //   );
-    //
-    //   if (popupLockedRef.current !== hoveredFeatureId) {
-    //     popup.remove();
-    //     popupLockedRef.current = null;
-    //   }
-    //
-    //   hoveredFeatureIdRef.current = null
-    // });
-    //
-    // console.log('Interaction Added MouseLeave');
-    //
-    // map.on('click', 'players', (e) => {
-    //   const feature = e.features ? e.features[0] : null;
-    //   if (!feature) return;
-    //
-    //   const clickedId = feature.id;
-    //
-    //   if (popupLockedRef.current !== null) {
-    //     map.setFeatureState(
-    //         { source: 'players', id: popupLockedRef.current },
-    //         { selected: false }
-    //     );
-    //   }
-    //
-    //   popupLockedRef.current = clickedId;
-    //
-    //   map.setFeatureState(
-    //       { source: 'players', id: clickedId },
-    //       { selected: true }
-    //   );
-    //
-    //   const coordinates = feature.geometry.coordinates.slice();
-    //   const username = feature.properties.username;
-    //   const team = feature.properties.team;
-    //   const playerId = feature.properties._id;
-    //   const roundId = feature.properties.roundId;
-    //
-    //   console.warn(roundId)
-    //
-    //   setTimeout(() => {
-    //     const challengeBtn = document.getElementById('challenge-player-btn');
-    //     if (challengeBtn) {
-    //       console.log('Challenge Button ', challengeBtn);
-    //       challengeBtn.addEventListener('click', () => {
-    //         Meteor.call('challengePlayer', {roundId, targetId: playerId}, (err, res) => {
-    //           if (err) {
-    //             alert(`Challenge failed: ${err.reason}`);
-    //           } else {
-    //             alert(`Challenge sent to ${username}!`);
-    //           }
-    //         });
-    //       });
-    //     }
-    //   }, 100);
-    // });
-    //
-    // console.log('Interaction Added MouseClick');
-    //
-    // map.on('click', (e) => {
-    //   const features = map.queryRenderedFeatures(e.point, {
-    //     layers: ['players']
-    //   });
-    //
-    //   if (features.length === 0 && popupLockedRef.current !== null) {
-    //     popup.remove();
-    //     popupLockedRef.current = null;
-    //   }
-    // });
-    //
-    //
-    // console.log('Interaction Added MouseClick Map');
+    const popup = new mapboxgl.Popup({
+      closeButton: false,
+      closeOnClick: false
+    });
 
-    setIsZonesLoaded(true)
+    map.on('mouseenter', ['disinfection', 'resupply', 'drop-off'], (e) => {
+      map.getCanvas().style.cursor = 'pointer';
+    });
+
+    console.log('Interaction Added MouseEnter');
+
+    map.on('mouseleave', ['disinfection', 'resupply', 'drop-off'], (e) => {
+      map.getCanvas().style.cursor = 'grab'
+    });
+
+    console.log('Interaction Added MouseLeave');
+
+    map.on('click', ['disinfection', 'resupply', 'drop-off'], (e) => {
+      const feature = e.features ? e.features[0] : null;
+      if (!feature) return;
+
+      const featureId = feature.id;
+
+      clickedFeatureIdRef.current = featureId;
+
+        let polygon = turf.polygon(feature.geometry.coordinates)
+        let centroid = turf.centroid(polygon)
+
+        const coordinates = centroid.geometry.coordinates.slice();
+        // const _id = feature.properties._id;
+        // const username = feature.properties.username;
+        const type = feature.properties.type;
+
+        const popupDom = document.createElement("div")
+        const root = createRoot(popupDom);
+        root.render(getPopupHTML('test', coordinates, type));
+
+        popup
+            .setLngLat(coordinates)
+            .setDOMContent(popupDom)
+            .addTo(map);
+
+      map.setFeatureState(
+          {source: 'zones', id: featureId},
+      );
+
+      console.log(feature)
+    });
+
+    console.log('Interaction Added MouseClick Zone');
+
+    map.on('click', (e) => {
+      const features = map.queryRenderedFeatures(e.point, {
+        layers: ['disinfection', 'resupply', 'drop-off']
+      });
+
+      if (features.length === 0) {
+        popup.remove();
+        popupLockedRef.current = null;
+      }
+
+      setIsZonesLoaded(true)
+    })
   }
 
-  // const getPopupHTML = (_id, username, team) => {
-  //   if(_id === Meteor.userId()
-  //       // || team === TEAMS.ZOMBIE || userInfo.team === TEAMS.SURVIVOR
-  //   ) {
-  //     return `<p><strong>${username}</strong></p>
-  //             <p>${team}</p>`
-  //   }
-  //
-  //   return `<p><strong>${username}</strong></p>
-  //           <p>${team}</p>
-  //           <button id="challenge-player-btn" class="challengeButton">Start Chase</button>`
-  // }
+  const getPopupHTML = (id="test", coordinates, type) => {
+
+    switch (type) {
+      case 'disinfection' :
+        return <DisinfectionZonePopup/>
+      case 'drop-off' :
+        return <DropOffZonePopup/>
+      case 'resupply' :
+        return <ResupplyZonePopup/>
+      default:
+        return <h2>Test</h2>
+    }
+  }
 
   const updateMapData = (geojson) => {
     console.log(geojson)

@@ -92,14 +92,14 @@ export const SignupForm = () => {
     }
 
     return (
-        <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
-            <div className="max-w-md w-full bg-white rounded-xl shadow-lg p-8">
-                <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">Sign Up</h2>
+        <div className="min-h-screen flex items-center justify-center p-4">
+            <div className="max-w-md w-full rounded-xl shadow-lg dark:shadow-black p-8">
+                <h2 className="text-2xl font-bold mb-6 text-center">Sign Up</h2>
 
                 <form   className="space-y-4"
                         onSubmit={submit}>
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                        <label className="block text-sm font-medium mb-1">Username</label>
                         <input
                             type="text"
                             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
@@ -109,7 +109,7 @@ export const SignupForm = () => {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <label className="block text-sm font-medium mb-1">Email</label>
                         <div className="tooltip tooltip-open tooltip-error w-full" data-tip={error.errorCode === 'email-exists' ? error.errorString : ''}>
                             <input
                                 type="email"
@@ -122,7 +122,7 @@ export const SignupForm = () => {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <label className="block text-sm font-medium mb-1">Password</label>
                         <div className="tooltip tooltip-open tooltip-error w-full" data-tip={error.errorCode === 'password-not-same' ? error.errorString : ''}>
                             <input
                                 type="password"
@@ -134,7 +134,7 @@ export const SignupForm = () => {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Password Again</label>
+                        <label className="block text-sm font-medium mb-1">Password Again</label>
                         <input
                             type="password"
                             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
@@ -150,7 +150,7 @@ export const SignupForm = () => {
                     </button>
                 </form>
 
-                <div className="mt-6 text-center text-sm text-gray-600">
+                <div className="mt-6 text-center text-sm ">
                     Already have an account?
                     <a href="/" className="text-indigo-600 hover:text-indigo-500 font-medium"> Log in</a>
                 </div>

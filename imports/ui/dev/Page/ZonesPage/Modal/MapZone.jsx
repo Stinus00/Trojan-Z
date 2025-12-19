@@ -8,7 +8,7 @@ import {SearchBox} from "@mapbox/search-js-react";
 import * as turf from '@turf/turf'
 import checkBeforProceedMap from "../../../../../../functions/map/checkBeforeProcceedMap";
 
-const MapZone = ({lngLat, setLngLat, type, radius, openAddZoneModal}) => {
+const MapZone = ({lngLat, setLngLat, type, radius, openModal}) => {
     mapboxgl.accessToken = Meteor.settings.public.mapbox_key;
 
     let start = true;
@@ -43,11 +43,12 @@ const MapZone = ({lngLat, setLngLat, type, radius, openAddZoneModal}) => {
         console.log("NavControl Added");
 
         mapRef.current.on('click', evt => {
-            const coords = evt.lngLat
-            const color = ZONECOLOR[type.current.toUpperCase().replace('-', '')]
-            let markerState = markerStateRef.current
+            const color = getColor(type)
 
+            const coords = evt.lngLat
             setLngLat(coords)
+
+            let markerState = markerStateRef.current
 
             if(markerState)
             {
@@ -58,41 +59,15 @@ const MapZone = ({lngLat, setLngLat, type, radius, openAddZoneModal}) => {
                 .setLngLat(coords)
                 .addTo(mapRef.current)
 
+            console.log(markerStateRef.current)
+
             const center = [coords.lng, coords.lat];
             const options = { steps: 30, units: "meters", properties: { foo: "bar" } };
             const circle = turf.circle(center, radius.current, options);
 
-            console.log(radius.current)
-            console.log(circle)
-
             if(!mapRef.current.getSource('circle')) {
-                mapRef.current.addSource('circle', {
-                    type: 'geojson',
-                    data:
-                        circle
-                });
 
-                mapRef.current.addLayer({
-                    id: 'circleFill',
-                    type: 'fill',
-                    source: 'circle',
-                    layout: {},
-                    paint: {
-                        'fill-color': color,
-                        'fill-opacity': 0.5
-                    }
-                });
-
-                mapRef.current.addLayer({
-                    id: 'circleOutline',
-                    type: 'line',
-                    source: 'circle',
-                    layout: {},
-                    paint: {
-                        'line-color': color,
-                        'line-width': 2
-                    }
-                });
+                initializeSources(coords, circle, color)
             } else {
                 mapRef.current.getSource('circle').setData(circle)
             }
@@ -109,6 +84,41 @@ const MapZone = ({lngLat, setLngLat, type, radius, openAddZoneModal}) => {
         mapRef.current.resize();
 
         console.log("Mapref Resize");
+    }
+
+    function initializeSources(coords, circle, color) {
+        console.log(radius.current)
+        console.log(circle)
+
+        if(!mapRef.current.getSource('circle')) {
+            mapRef.current.addSource('circle', {
+                type: 'geojson',
+                data:
+                circle
+            });
+
+            mapRef.current.addLayer({
+                id: 'circleFill',
+                type: 'fill',
+                source: 'circle',
+                layout: {},
+                paint: {
+                    'fill-color': color,
+                    'fill-opacity': 0.5
+                }
+            });
+
+            mapRef.current.addLayer({
+                id: 'circleOutline',
+                type: 'line',
+                source: 'circle',
+                layout: {},
+                paint: {
+                    'line-color': color,
+                    'line-width': 2
+                }
+            });
+        }
     }
 
     useEffect(() => {
@@ -128,7 +138,7 @@ const MapZone = ({lngLat, setLngLat, type, radius, openAddZoneModal}) => {
     useEffect(() => {
         let markerState = markerStateRef.current
 
-        const color = ZONECOLOR[type.current.toUpperCase().replace('-', '')]
+        const color = getColor(type)
 
         if(markerState)
         {
@@ -157,6 +167,7 @@ const MapZone = ({lngLat, setLngLat, type, radius, openAddZoneModal}) => {
     }, [radius.current]);
 
     useEffect(() => {
+
         if(mapRef.current.getSource('circle'))
         {
             mapRef.current.removeLayer('circleFill')
@@ -165,14 +176,36 @@ const MapZone = ({lngLat, setLngLat, type, radius, openAddZoneModal}) => {
             mapRef.current.removeSource('circle')
         }
 
-        if(markerStateRef.current)
-        {
-            markerStateRef.current.remove()
-            markerStateRef.current = null
+        if(lngLat) {
+            const coords = lngLat
+            const color = getColor(type)
+
+            let markerState = markerStateRef.current
+
+            if(markerState)
+            {
+                markerState.remove()
+            }
+
+            markerStateRef.current = new mapboxgl.Marker({color})
+                .setLngLat(coords)
+                .addTo(mapRef.current)
+
+            const center = [coords.lng, coords.lat];
+            const options = { steps: 30, units: "meters", properties: { foo: "bar" } };
+            const circle = turf.circle(center, radius.current, options);
+
+            initializeSources(coords, circle, color)
+        } else {
+            if(markerStateRef.current)
+            {
+                markerStateRef.current.remove()
+                markerStateRef.current = null
+            }
         }
 
-        console.log(markerStateRef.current)
-    }, [openAddZoneModal]);
+
+    }, [openModal]);
 
     return (
         <fieldset className="modal-box">
@@ -209,3 +242,8 @@ const MapZone = ({lngLat, setLngLat, type, radius, openAddZoneModal}) => {
 }
 
 export default MapZone
+
+function getColor(type)
+{
+    return ZONECOLOR[type.current.toUpperCase().replace('-', '')]
+}

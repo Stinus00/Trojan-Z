@@ -30,6 +30,7 @@ const AddZoneModal = ({openAddZoneModal, setOpenAddZoneModal, getZones}) => {
             topModal.current?.scrollIntoView({block:'nearest'})
 
             console.log(lngLat)
+            console.log(openAddZoneModal)
         }
     }, [openAddZoneModal]);
 
@@ -116,7 +117,7 @@ const AddZoneModal = ({openAddZoneModal, setOpenAddZoneModal, getZones}) => {
 
             <MapZone lngLat={lngLat} setLngLat={setLngLat}
                      type={selectedTypeRef} radius={radiusRef}
-                     openAddZoneModal={openAddZoneModal}
+                     openModal={openAddZoneModal}
             />
 
             <fieldset className="fieldset">

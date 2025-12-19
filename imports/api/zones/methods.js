@@ -105,6 +105,17 @@ Meteor.methods({
         });
     },
 
+    async editZone(zoneId, {name, type, size, coordinates}){
+
+        const lnglat = {type: "Point", coordinates}
+
+        ZoneSchema.validate({name, type, size, lnglat,
+            createdAt: new Date()})
+
+        return await ZonesCollection.updateAsync({ _id: zoneId },
+            { $set: {name, type, size, lnglat} });
+    },
+
     async deleteZone(zoneId) {
         ZonesCollection.removeAsync({ _id: zoneId })
     },

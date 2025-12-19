@@ -7,9 +7,7 @@ import ItemsPage from "./Page/ItemsPage";
 
 const DevPage = () => {
 
-    const [players, setPlayers] = useState(null);
-
-
+    const [resize, setResize] = useState(false)
 
     return (
         <>
@@ -20,9 +18,9 @@ const DevPage = () => {
                         <PlayersPage />
                     </div>
 
-                <input type="radio" name="my_tabs_2" className="tab text-xl" aria-label="Zones"/>
+                <input type="radio" name="my_tabs_2" className="tab text-xl" aria-label="Zones" onClick={() => setResize(true)}/>
                     <div className="tab-content border-base-300 bg-base-100 p-10">
-                        <ZonesPage />
+                        <ZonesPage resize={resize} />
                     </div>
 
                 <input type="radio" name="my_tabs_2" className="tab text-xl" aria-label="Items"/>
@@ -30,7 +28,6 @@ const DevPage = () => {
                         <ItemsPage />
                     </div>
             </div>
-
         </>
     )
 

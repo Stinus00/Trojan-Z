@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react'
 import _ from "lodash";
-import getTotal from "../../hooks/getTotal";
+import getTotal from "../getTotal";
 
 export function nearbyZones(userId, coordinates, detectionRadius, setZones, mapScannerRef, mapLoaded) {
     // const regionalPlayersRef = useRef([]);

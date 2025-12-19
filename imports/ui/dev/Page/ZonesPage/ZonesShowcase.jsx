@@ -2,17 +2,18 @@ import React, {useState, useEffect, useRef} from "react";
 import {SearchBox} from "@mapbox/search-js-react";
 import mapboxgl from "mapbox-gl";
 import checkBeforProceedMap from "../../../../../functions/map/checkBeforeProcceedMap";
-import {ZONECOLOR} from "../../../../api/zones/enums";
-import * as turf from "@turf/turf";
 import MapZonesLayer from "../../../map/layers/MapZonesLayer";
+import {ZONECOLOR} from "../../../../api/zones/enums";
 
-const ZonesShowcase = ({zones}) => {
+const ZonesShowcase = ({zones, hoveredZone, resize}) => {
     mapboxgl.accessToken = Meteor.settings.public.mapbox_key;
 
     let start = true;
 
     const mapContainerRef = useRef(null);
     const mapRef = useRef(null);
+
+    const markerStateRef = useRef(null)
 
     const [searchValue, setSearchValue] = useState('');
 
@@ -73,38 +74,57 @@ const ZonesShowcase = ({zones}) => {
 
     useEffect(() => {
         mapRef.current.resize();
-    }, [zones]);
+    }, [resize]);
+
+    useEffect(() => {
+        const markerState = markerStateRef.current
+
+        if(markerState)
+        {
+            markerState.remove()
+        }
+
+        if(hoveredZone) {
+            const color = ZONECOLOR[hoveredZone.type.toUpperCase().replace('-', '')]
+            const lngLat = hoveredZone.lnglat.coordinates
+
+            markerStateRef.current = new mapboxgl.Marker({color})
+                .setLngLat(lngLat)
+                .addTo(mapRef.current)
+        }
+    }, [hoveredZone]);
 
     return (
-        <fieldset className="fieldset p-4">
-            <div>
-                <SearchBox
-                    options={{
-                        proximity: {
-                            lng: -122.431297,
-                            lat: 37.773972,
-                        },
-                    }}
-                    value={searchValue}
-                    onChange={handleChange}
-                    map={mapRef.current}
-                    mapboxgl={mapboxgl}
-                    accessToken={Meteor.settings.public.mapbox_key}
-                />
+        <div className="right-px w-100">
+            <fieldset className="fieldset p-4">
+                <div>
+                    <SearchBox
+                        options={{
+                            proximity: {
+                                lng: -122.431297,
+                                lat: 37.773972,
+                            },
+                        }}
+                        value={searchValue}
+                        onChange={handleChange}
+                        map={mapRef.current}
+                        mapboxgl={mapboxgl}
+                        accessToken={Meteor.settings.public.mapbox_key}
+                    />
 
-                <div
-                    ref={mapContainerRef}
-                    style={{
-                        width: '300px',
-                        height: '400px',
-                        borderRadius: '8px',
-                        overflow: 'hidden',
-                    }}
-                />
+                    <div
+                        ref={mapContainerRef}
+                        style={{
+                            height: '330px',
+                            borderRadius: '8px',
+                            overflow: 'hidden',
+                        }}
+                    />
 
-                <MapZonesLayer mapRef={mapRef} zones={zones}/>
-            </div>
-        </fieldset>
+                    <MapZonesLayer mapRef={mapRef} zones={zones}/>
+                </div>
+            </fieldset>
+        </div>
     )
 }
 

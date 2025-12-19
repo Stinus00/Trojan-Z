@@ -14,11 +14,11 @@ const UploadGeoJSONModal = ({openGeoJSONModal, setOpenGeoJSONModal, getZones}) =
     if(uploadGeoJSONModal)
         uploadGeoJSONModal.addEventListener('close', () => {
             resetData()
-            setOpenAddZoneModal(false)
+            setOpenGeoJSONModal(false)
         });
 
     useEffect(() => {
-        if(uploadGeoJSONModal)
+        if(openGeoJSONModal)
         {
             uploadGeoJSONModal.showModal()
 
@@ -26,13 +26,13 @@ const UploadGeoJSONModal = ({openGeoJSONModal, setOpenGeoJSONModal, getZones}) =
 
             // console.log(lngLat)
         }
-    }, [uploadGeoJSONModal]);
+    }, [openGeoJSONModal]);
 
     function uploadGeoJSON(e) {
 
         e.preventDefault()
 
-        Meteor.call('addZone', geoJSONFile)
+        // Meteor.call('addZone', geoJSONFile)
 
         getZones()
 
@@ -40,6 +40,15 @@ const UploadGeoJSONModal = ({openGeoJSONModal, setOpenGeoJSONModal, getZones}) =
 
         uploadGeoJSONModal.close()
     }
+
+    const handleChange = e => {
+        const fileReader = new FileReader();
+        fileReader.readAsText(e.target.files[0]);
+        fileReader.onload = e => {
+            console.log("e.target.result", e.target.result);
+            setGeoJSONFile(e.target.result);
+        };
+    };
 
     function resetData() {
         // Todo: do something
@@ -58,20 +67,28 @@ const UploadGeoJSONModal = ({openGeoJSONModal, setOpenGeoJSONModal, getZones}) =
         Object.values(ZONETYPE).map(type => <option key={type}>{type}</option>);
 
     return (
-        <dialog id="upload_geojson_modal" className="modal modal-bottom sm:modal-middle" onSubmit={(event) => addZone(event)}>
+        <dialog id="upload_geojson_modal" className="modal modal-bottom sm:modal-middle" onSubmit={(event) => uploadGeoJSON(event)}>
             <form className="modal-box">
                 <h3 className="text-lg font-bold" ref={topModal}>Hello!</h3>
                 <p className="py-4">Press ESC key or click the button below to close</p>
 
                 <fieldset className="fieldset">
-                    <legend className="fieldset-legend">Upload File</legend>
-                    {/*<input type="file" className="file-input"/>*/}
+                    <legend className="fieldset-legend">Upload GeoJSON file</legend>
+                    <input type="file" className="file-input" accept=".geojson" onChange={e => handleChange(e)}/>
+                    <label className="label">Max size 2MB</label>
                 </fieldset>
+                <br/>
 
-                <fieldset className="fieldset">
-                    <legend className="fieldset-legend">Upload File</legend>
-                    <input type="file" required className="file-input"/>
-                </fieldset>
+                <div className="mockup-code w-full h-full right-px mr-4">
+                  <pre
+                      data-prefix="~">
+                      <b>QUERY</b>
+                      <p></p>
+                      <code className="text-balance">
+                          {geoJSONFile}
+                      </code>
+                  </pre>
+                </div>
 
                 {/*<MapZone lngLat={lngLat} setLngLat={setLngLat}*/}
                 {/*         type={selectedTypeRef} radius={radiusRef}*/}

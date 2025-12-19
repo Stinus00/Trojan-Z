@@ -1,0 +1,47 @@
+import React from "react";
+
+const TableNav = ({total, page, totalPages, changePage, changeAmount}) => {
+    return (
+        <div className="join">
+            <fieldset className="fieldset">
+                <legend className="fieldset-legend">Page</legend>
+                <div>
+                    <button className={`join-item btn ${page <= 1 ? 'btn-disabled' : ''}`}
+                            onClick={() => changePage(page - 1)}>«
+                    </button>
+
+                    {page - 2 > 0 &&
+                        <button className="join-item btn"
+                                onClick={() => changePage(page - 2)}>{page - 2}</button>}
+                    {page - 1 > 0 &&
+                        <button className="join-item btn"
+                                onClick={() => changePage(page - 1)}>{page - 1}</button>}
+                    <button className="join-item btn btn-active">{page}</button>
+                    {page + 1 <= totalPages &&
+                        <button className="join-item btn"
+                                onClick={() => changePage(page + 1)}>{page + 1}</button>}
+                    {page + 2 <= totalPages &&
+                        <button className="join-item btn"
+                                onClick={() => changePage(page + 2)}>{page + 2}</button>}
+
+                    <button className={`join-item btn ${page >= totalPages ? 'btn-disabled' : ''}`}
+                            onClick={() => changePage(page + 1)}>»
+                    </button>
+                </div>
+            </fieldset>
+
+            <fieldset className="fieldset ml-4 w-30">
+                <legend className="fieldset-legend w-full">Amount/Page</legend>
+                <select defaultValue="5" className="select"
+                        onChange={e => changeAmount(Number(e.target.value))}>
+                    <option value={5}>5</option>
+                    <option value={10}>10</option>
+                    <option value={25}>25</option>
+                    <option value={50}>50</option>
+                </select>
+            </fieldset>
+        </div>
+    )
+}
+
+export default TableNav

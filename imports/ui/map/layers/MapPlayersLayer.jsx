@@ -218,7 +218,6 @@ function MapPlayersLayer({mapRef, players}) {
     //   }
     // });
     //
-    //
     // console.log('Interaction Added MouseClick Map');
 
     setPlayersLoaded(true)

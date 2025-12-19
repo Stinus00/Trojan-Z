@@ -2,7 +2,7 @@ import {deleteButton, editButton} from "../../buttons/actionButtons";
 import React, {useState} from "react";
 import {ZONETYPE} from "../../../../api/zones/enums";
 
-const ZonesTable = ({zones, deleteZone, openAddZoneModal, setOpenAddZoneModal}) => {
+const ZonesTable = ({zones, deleteZone, setOpenAddZoneModal, setOpenEditZoneModal,  setHoveredZone}) => {
     const [filter, setFilter] = useState('location-down')
 
     const badgeColor = (zonetype) => {
@@ -27,79 +27,81 @@ const ZonesTable = ({zones, deleteZone, openAddZoneModal, setOpenAddZoneModal}) 
     }
 
     return (
-        <table className="table">
-            {/* head */}
-            <thead>
-            <tr>
-                <th>
-                    <button className="btn btn-ghost" id={'id'} name={'id'} onClick={() => onFilter('id')}>
-                        {(filter === 'id-down' && downArrowSVG || filter === 'id-up' && upArrowSVG) && filterSVG}
-                        {filter === 'id-down' && downArrowSVG}
-                        {filter === 'id-up' && upArrowSVG}
-                        ID
-                    </button>
-                </th>
-                <th>
-                    <button className="btn btn-ghost" id={'type'} name={'type'}
-                            onClick={() => onFilter('type')}>
-                        {(filter === 'type-down' || filter === 'type-up') && filterSVG}
-                        {filter === 'type-down' && downArrowSVG}
-                        {filter === 'type-up' && upArrowSVG}
-                        Type
-                    </button>
-                </th>
-                <th>
-                    <button className="btn btn-ghost" name={'name'} onClick={() => onFilter('name')}>
-                        {(filter === 'name-down' || filter === 'name-up') && filterSVG}
-                        {filter === 'name-down' && downArrowSVG}
-                        {filter === 'name-up' && upArrowSVG}
-                        Name
-                    </button>
-                </th>
-                <th>
-                    <button className="btn btn-ghost" name={'location'} onClick={() => onFilter('location')}>
-                        {(filter === 'location-down' || filter === 'location-up') && filterSVG}
-                        {filter === 'location-down' && downArrowSVG}
-                        {filter === 'location-up' && upArrowSVG}
-                        Location
-                    </button>
-                </th>
-                <th>
-                    Coordinates
-                </th>
-                <th>Size</th>
-                <th>
-                    <button className="btn btn-success" onClick={() => setOpenAddZoneModal(!openAddZoneModal)}>
-                        {plusSVG}
-                        Add
-                    </button>
-                </th>
-            </tr>
-            </thead>
-            <tbody>
-            {zones !== [] && zones.map((zone) => (
-                    <tr className="hover:bg-base-300" key={zone._id}>
-                        <th>{zone._id}</th>
-                        <td>
-                            <div className={"badge badge-outline badge-soft " + badgeColor(zone.type)}>
-                                {zone.type}</div>
-                        </td>
-                        <td>{zone.name}</td>
-                        <td>Weert</td>
-                        <td>
-                            <p>[{zone.lnglat.coordinates[0]},</p>
-                            {zone.lnglat.coordinates[0]}]
-                        </td>
-                        <td>{zone.size}</td>
-                        <th>
-                            {editButton({onClick: () => alert("edit")})}
-                            {deleteButton({onClick: () => deleteZone(zone._id)})}
-                        </th>
-                    </tr>
-                )
-            )}
-            </tbody>
-        </table>
+        <div className="overflow-x-auto h-105">
+            <table className="table table-pin-rows" onMouseLeave={() => setHoveredZone(null)}>
+                {/* head */}
+                <thead>
+                <tr>
+                    <th>
+                        <button className="btn btn-ghost" id={'id'} name={'id'} onClick={() => onFilter('id')}>
+                            {(filter === 'id-down' && downArrowSVG || filter === 'id-up' && upArrowSVG) && filterSVG}
+                            {filter === 'id-down' && downArrowSVG}
+                            {filter === 'id-up' && upArrowSVG}
+                            ID
+                        </button>
+                    </th>
+                    <th>
+                        <button className="btn btn-ghost" id={'type'} name={'type'}
+                                onClick={() => onFilter('type')}>
+                            {(filter === 'type-down' || filter === 'type-up') && filterSVG}
+                            {filter === 'type-down' && downArrowSVG}
+                            {filter === 'type-up' && upArrowSVG}
+                            Type
+                        </button>
+                    </th>
+                    <th>
+                        <button className="btn btn-ghost" name={'name'} onClick={() => onFilter('name')}>
+                            {(filter === 'name-down' || filter === 'name-up') && filterSVG}
+                            {filter === 'name-down' && downArrowSVG}
+                            {filter === 'name-up' && upArrowSVG}
+                            Name
+                        </button>
+                    </th>
+                    <th>
+                        <button className="btn btn-ghost" name={'location'} onClick={() => onFilter('location')}>
+                            {(filter === 'location-down' || filter === 'location-up') && filterSVG}
+                            {filter === 'location-down' && downArrowSVG}
+                            {filter === 'location-up' && upArrowSVG}
+                            Location
+                        </button>
+                    </th>
+                    <th>
+                        Coordinates
+                    </th>
+                    <th>Size</th>
+                    <th>
+                        <button className="btn btn-success" onClick={() => setOpenAddZoneModal(true)}>
+                            {plusSVG}
+                            Add
+                        </button>
+                    </th>
+                </tr>
+                </thead>
+                <tbody>
+                {zones !== [] && zones.map((zone) => (
+                        <tr className="hover:bg-base-300 h-full" key={zone._id} onMouseEnter={() => setHoveredZone(zone)}>
+                            <th>{zone._id}</th>
+                            <td>
+                                <div className={"badge badge-outline badge-soft " + badgeColor(zone.type)}>
+                                    {zone.type}</div>
+                            </td>
+                            <td>{zone.name}</td>
+                            <td>Weert</td>
+                            <td>
+                                <p>[{zone.lnglat.coordinates[0]},</p>
+                                {zone.lnglat.coordinates[1]}]
+                            </td>
+                            <td>{zone.size}</td>
+                            <th>
+                                {editButton({onClick: () => setOpenEditZoneModal(true)})}
+                                {deleteButton({onClick: () => deleteZone(zone._id)})}
+                            </th>
+                        </tr>
+                    )
+                )}
+                </tbody>
+            </table>
+        </div>
     )
 }
 
