@@ -33,7 +33,6 @@ const MapZone = ({lngLat, setLngLat, type, radius, openModal}) => {
             center: [5.706, 51.251],
             zoom: 12,
             pitchWithRotate: false,
-            touchZoomRotate: false,
         });
 
         console.log("⚠️ Current Mapref:", mapRef.current);

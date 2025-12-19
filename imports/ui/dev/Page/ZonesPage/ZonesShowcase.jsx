@@ -5,7 +5,7 @@ import checkBeforProceedMap from "../../../../../functions/map/checkBeforeProcce
 import MapZonesLayer from "../../../map/layers/MapZonesLayer";
 import {ZONECOLOR} from "../../../../api/zones/enums";
 
-const ZonesShowcase = ({zones, hoveredZone, resize}) => {
+const ZonesShowcase = ({zones, hoveredZone, resize, flyCoords}) => {
     mapboxgl.accessToken = Meteor.settings.public.mapbox_key;
 
     let start = true;
@@ -31,7 +31,6 @@ const ZonesShowcase = ({zones, hoveredZone, resize}) => {
             center: [5.706, 51.251],
             zoom: 12,
             pitchWithRotate: false,
-            touchZoomRotate: false,
         });
 
         console.log("⚠️ Current Mapref:", mapRef.current);
@@ -93,10 +92,20 @@ const ZonesShowcase = ({zones, hoveredZone, resize}) => {
                 .addTo(mapRef.current)
         }
     }, [hoveredZone]);
+    useEffect(() => {
+        if(flyCoords !== undefined && flyCoords.length !== 0)
+        {
+            mapRef.current.flyTo({
+                center: flyCoords,
+                essential: true,
+                zoom: 14
+            })
+        }
+    }, [flyCoords]);
 
     return (
-        <div className="right-px w-100">
-            <fieldset className="fieldset p-4">
+        <div className="right-px md:shrink-0">
+            <fieldset className="fieldset p-4" style={{width:"100%"}}>
                 <div>
                     <SearchBox
                         options={{

@@ -150,7 +150,7 @@ const EditZoneModal = ({zone, openEditZoneModal, setOpenEditZoneModal, getZones}
             </fieldset>
 
             <div className="modal-action">
-                <button className="btn" type="submit">Add</button>
+                <button className="btn" type="submit">Edit</button>
                 <form method="dialog">
                     <button className="btn">Close</button>
                 </form>

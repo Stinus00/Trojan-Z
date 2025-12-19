@@ -1,9 +1,14 @@
-import React from "react";
+import React, {useEffect} from "react";
 
 const TableNav = ({total, page, totalPages, changePage, changeAmount}) => {
+    useEffect(() => {
+        if(page > totalPages) changePage(totalPages);
+        if(page <= 0) changePage(1);
+    }, [totalPages]);
+
     return (
-        <div className="join">
-            <fieldset className="fieldset">
+        <div className="md:flex">
+            <fieldset className="fieldset mr-4">
                 <legend className="fieldset-legend">Page</legend>
                 <div>
                     <button className={`join-item btn ${page <= 1 ? 'btn-disabled' : ''}`}
@@ -30,7 +35,7 @@ const TableNav = ({total, page, totalPages, changePage, changeAmount}) => {
                 </div>
             </fieldset>
 
-            <fieldset className="fieldset ml-4 w-30">
+            <fieldset className="fieldset mr-4 w-30">
                 <legend className="fieldset-legend w-full">Amount/Page</legend>
                 <select defaultValue="5" className="select"
                         onChange={e => changeAmount(Number(e.target.value))}>

@@ -2,7 +2,7 @@ import {deleteButton, editButton} from "../../buttons/actionButtons";
 import React, {useState} from "react";
 import {ZONETYPE} from "../../../../api/zones/enums";
 
-const ZonesTable = ({zones, deleteZone, setOpenAddZoneModal, setOpenEditZoneModal,  setHoveredZone}) => {
+const ZonesTable = ({zones, editZone, deleteZone, flyToZone, setOpenAddZoneModal, setHoveredZone}) => {
     const [filter, setFilter] = useState('location-down')
 
     const badgeColor = (zonetype) => {
@@ -32,12 +32,12 @@ const ZonesTable = ({zones, deleteZone, setOpenAddZoneModal, setOpenEditZoneModa
                 {/* head */}
                 <thead>
                 <tr>
-                    <th>
+                    <th className="whitespace-nowrap sticky left-0 bg-base-100">
                         <button className="btn btn-ghost" id={'id'} name={'id'} onClick={() => onFilter('id')}>
                             {(filter === 'id-down' && downArrowSVG || filter === 'id-up' && upArrowSVG) && filterSVG}
                             {filter === 'id-down' && downArrowSVG}
                             {filter === 'id-up' && upArrowSVG}
-                            ID
+                            Name
                         </button>
                     </th>
                     <th>
@@ -54,7 +54,7 @@ const ZonesTable = ({zones, deleteZone, setOpenAddZoneModal, setOpenEditZoneModa
                             {(filter === 'name-down' || filter === 'name-up') && filterSVG}
                             {filter === 'name-down' && downArrowSVG}
                             {filter === 'name-up' && upArrowSVG}
-                            Name
+                            ID
                         </button>
                     </th>
                     <th>
@@ -79,13 +79,14 @@ const ZonesTable = ({zones, deleteZone, setOpenAddZoneModal, setOpenEditZoneModa
                 </thead>
                 <tbody>
                 {zones !== [] && zones.map((zone) => (
-                        <tr className="hover:bg-base-300 h-full" key={zone._id} onMouseEnter={() => setHoveredZone(zone)}>
-                            <th>{zone._id}</th>
+                        <tr className="hover:bg-base-300 h-full" key={zone._id}
+                            onMouseEnter={() => setHoveredZone(zone)} onDoubleClick={() => flyToZone(zone.lnglat.coordinates)}>
+                            <th className="whitespace-nowrap sticky left-0 bg-base-100">{zone.name}</th>
                             <td>
                                 <div className={"badge badge-outline badge-soft " + badgeColor(zone.type)}>
                                     {zone.type}</div>
                             </td>
-                            <td>{zone.name}</td>
+                            <td>{zone._id}</td>
                             <td>Weert</td>
                             <td>
                                 <p>[{zone.lnglat.coordinates[0]},</p>
@@ -93,7 +94,7 @@ const ZonesTable = ({zones, deleteZone, setOpenAddZoneModal, setOpenEditZoneModa
                             </td>
                             <td>{zone.size}</td>
                             <th>
-                                {editButton({onClick: () => setOpenEditZoneModal(true)})}
+                                {editButton({onClick: () => editZone(zone)})}
                                 {deleteButton({onClick: () => deleteZone(zone._id)})}
                             </th>
                         </tr>
