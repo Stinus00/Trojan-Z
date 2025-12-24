@@ -16,66 +16,14 @@ const ZoneActionModal = ({zone, setClickedZone, setPointPopups}) => {
         if(basePoints > 0)
             bonuses.push({label: "Base Points", points: basePoints})
 
-        // Add +20 points on first zone visit per player
-        const discoverPoints = await new Promise((resolve, reject) => Meteor.call('checkVisitedZonePlayer', zoneJSON._id, Meteor.userId(), (err, res) => {
-            if (err) {
-                console.error('Error:', err);
-            } else {
-                console.log('res', res)
-
-                if(!res)
-                {
-                    Meteor.call('addVisited', zoneJSON._id, Meteor.userId(),  (err, res) => {
-                        if (err) {
-                            console.error('Error:', err);
-                        } else {
-                            console.log(res)
-                        }
-                    })
-
-                    resolve(20)
-                }
-                else {
-                    resolve(0)
-                }
-            }
-        }))
-        if(discoverPoints > 0)
-            bonuses.push({label: "Discovery Points", points: discoverPoints})
-
-        const dailyVisitPoints = await new Promise((resolve, reject) => Meteor.call('checkLastVisitTodayTime', Meteor.userId(), (err, res) => {
-            if (err) {
-                console.error('Error:', err);
-            } else {
-                console.log('res', res)
-
-                if(!res)
-                {
-                    Meteor.call('setLastVisitTime', Meteor.userId(),  (err, res) => {
-                        if (err) {
-                            console.error('Error:', err);
-                        } else {
-                            console.log(res)
-                        }
-                    })
-
-                    resolve(30)
-                }
-                else {
-                    resolve(0)
-                }
-            }
-        }))
-        if(dailyVisitPoints > 0)
-            bonuses.push({label: "Daily Visit Points", points: dailyVisitPoints})
+        await getDiscoveryPoints(bonuses, zoneJSON, 20)
+        await getDailyVisitPoints(bonuses, 30)
 
         // Count all points
         let totalPoints = 0
         for (const bonusKey in bonuses) {
             totalPoints += bonuses[bonusKey].points
         }
-
-        console.log(totalPoints)
 
         // Add points to player
         Meteor.call('addPointsPlayer', Meteor.userId(), totalPoints, (err, res) => {
@@ -86,38 +34,40 @@ const ZoneActionModal = ({zone, setClickedZone, setPointPopups}) => {
         const now = Date.now()
 
         // Create points popup
-        if (basePoints > 0 || bonuses.length > 0) {
-            const pointPopups = []
-            const popupId = `popup-${now}`
-            const pointPopup = {
-                id: popupId,
-                total: totalPoints,
-                bonuses
-            }
-
-            pointPopups.push(pointPopup)
-
-            setPointPopups(pointPopups);
-
-            // Remove popup after 2.5 seconds
-            setTimeout(() => {
-                setPointPopups(prev => prev.filter(p => p.id !== popupId));
-            }, 2500);
-        }
+        await createPointsPopup(basePoints, bonuses, totalPoints, now, setPointPopups)
 
         // Todo Do Something
         switch (action) {
             case 'units': {
-                // Add drones (drop-off)
+                // - Drop-off
+                // Todo: Add drones
+                // Todo: Restore a bit of health
+
+
+
                 break;
             }
             case 'heal': {
-                // Restore health to full (disinfection)
-                // Stop infection
+                // - Disinfection
+                // Todo: Restore health
+                // // Todo: Set end timer to later date
+                // // Todo: Add Health
+
+                Meteor.call('healTarget', Meteor.userId(), 30, (err, res) => {
+                    if(err)
+                        console.error(err)
+                    else
+                        console.log(res)
+                })
+
+                // Todo: Stop infection
+                // // Todo: stop battle
+                // // Todo: set winner
                 break;
             }
             case 'items': {
-                // Give player Items (resupply
+                // - Resupply
+                // Todo: Give player Items
                 break;
             }
         }
@@ -247,7 +197,7 @@ const ZoneActionModal = ({zone, setClickedZone, setPointPopups}) => {
                             <button
                                 onClick={() => {
                                     // if (selectedPlayer && isPlayerInZone && !isOnCooldown) {
-                                        click(actionInfo.action, actionInfo.points);
+                                        click(actionInfo.action, actionInfo.points).then(console.log('clicked'));
                                     // }
                                 }}
                                 // disabled={!selectedPlayer || !isPlayerInZone || isOnCooldown}
@@ -265,3 +215,83 @@ const ZoneActionModal = ({zone, setClickedZone, setPointPopups}) => {
 }
 
 export default ZoneActionModal
+
+async function getDailyVisitPoints(bonuses, reward = 30) {
+    // Add +30 points on first visit of the day
+    const dailyVisitPoints = await new Promise((resolve, reject) => Meteor.call('checkLastVisitTodayTime', Meteor.userId(), (err, res) => {
+        if (err) {
+            console.error('Error:', err);
+        } else {
+            if(!res)
+            {
+                Meteor.call('setLastVisitTime', Meteor.userId(),  (err, res) => {
+                    if (err) {
+                        console.error('Error:', err);
+                    } else {
+                        console.log(res)
+                    }
+                })
+
+                resolve(reward)
+            }
+            else {
+                resolve(0)
+            }
+        }
+    }))
+    if(dailyVisitPoints > 0)
+        bonuses.push({label: "Daily Visit Points", points: dailyVisitPoints})
+
+    return dailyVisitPoints
+}
+
+async function getDiscoveryPoints(bonuses, zoneJSON, reward = 20) {
+    // Add +20 points on first zone visit per player
+    const discoverPoints = await new Promise((resolve, reject) => Meteor.call('checkVisitedZonePlayer', zoneJSON._id, Meteor.userId(), (err, res) => {
+        if (err) {
+            console.error('Error:', err);
+        } else {
+            if(!res)
+            {
+                Meteor.call('addVisited', zoneJSON._id, Meteor.userId(),  (err, res) => {
+                    if (err) {
+                        console.error('Error:', err);
+                    } else {
+                        console.log(res)
+                    }
+                })
+
+                resolve(reward)
+            }
+            else {
+                resolve(0)
+            }
+        }
+    }))
+    if(discoverPoints > 0)
+        bonuses.push({label: "Discovery Points", points: discoverPoints})
+
+    return discoverPoints
+}
+
+async function createPointsPopup(basePoints, bonuses, totalPoints, now, setPointPopups) {
+    // Creates a popup to show Points gained to player
+    if (basePoints > 0 || bonuses.length > 0) {
+        const pointPopups = []
+        const popupId = `popup-${now}`
+        const pointPopup = {
+            id: popupId,
+            total: totalPoints,
+            bonuses
+        }
+
+        pointPopups.push(pointPopup)
+
+        setPointPopups(pointPopups);
+
+        // Remove popup after 2.5 seconds
+        setTimeout(() => {
+            setPointPopups(prev => prev.filter(p => p.id !== popupId));
+        }, 2500);
+    }
+}

@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import mapboxgl from 'mapbox-gl';
-
+import turf from '@turf/turf';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import {TEAMS, TEAMCOLORS} from "../../../api/battles/enums";
 // import '/imports/styling/PopupStyle.css'
@@ -28,12 +27,14 @@ function MapPlayersLayer({mapRef, players}) {
     }))
   });
 
-  const createMapData = (geojson) => {
+  const createMapData = (geojsonPlayers, geojsonDrones) => {
+
+    console.log(geojsonPlayers)
 
     map.addSource('players', {
       type: 'geojson',
       generateId: true,
-      data: geojson
+      data: geojsonPlayers
     });
 
     console.log(map.getSource('players')._options.data);
@@ -56,7 +57,7 @@ function MapPlayersLayer({mapRef, players}) {
           map.addImage("triangle-marker-hover", image);
     });
 
-    console.log("add triangle image");
+    console.log("Added Triangle image");
 
     map.addLayer({
       id: 'survivors',
@@ -90,7 +91,26 @@ function MapPlayersLayer({mapRef, players}) {
       }
     });
 
-    console.log('Layers Added');
+    console.log('Player Layers Added');
+
+    map.addSource('drones', {
+      type: 'geojson',
+      data: geojsonDrones,
+    });
+
+    map.addLayer({
+      id: "survivor-drones",
+      type: "circle",
+      source: "drones",
+      paint: {
+        'circle-color': TEAMCOLORS.SURVIVOR,
+        'circle-radius': 3,
+        'circle-stroke-width': 2,
+        'circle-stroke-color': '#fff'
+      }
+    });
+
+    console.log('Drones Layers Added');
 
     map.on('mouseenter', 'zombies', (e) => {
       map.getCanvas().style.cursor = 'pointer';
@@ -108,141 +128,17 @@ function MapPlayersLayer({mapRef, players}) {
 
     console.log('Mouse Leave Added')
 
-
-    // const popup = new mapboxgl.Popup({
-    //   closeButton: false,
-    //   closeOnClick: false
-    // });
-    //
-    // map.on('mouseenter', 'players', (e) => {
-    //   map.getCanvas().style.cursor = 'pointer';
-    //
-    //   const feature = e.features ? e.features[0] : null;
-    //   if (!feature) return;
-    //
-    //   const featureId = feature.id;
-    //
-    //   hoveredFeatureIdRef.current = featureId;
-    //
-    //   map.setFeatureState(
-    //       { source: 'players', id: featureId },
-    //       { hover: true }
-    //   );
-    //
-    //   const coordinates = feature.geometry.coordinates.slice();
-    //   const _id = feature.properties._id;
-    //   const username = feature.properties.username;
-    //   const team = feature.properties.team;
-    //
-    //   popup
-    //       .setLngLat(coordinates)
-    //       .setHTML(getPopupHTML(_id, username, team))
-    //       .addTo(map);
-    // });
-    //
-    // console.log('Interaction Added MouseEnter');
-    //
-    // map.on('mouseleave', 'players', (e) => {
-    //   map.getCanvas().style.cursor = '';
-    //
-    //   const hoveredFeatureId = hoveredFeatureIdRef.current
-    //
-    //   map.setFeatureState(
-    //       { source: 'players', id: hoveredFeatureId },
-    //       { hover: false }
-    //   );
-    //
-    //   if (popupLockedRef.current !== hoveredFeatureId) {
-    //     popup.remove();
-    //     popupLockedRef.current = null;
-    //   }
-    //
-    //   hoveredFeatureIdRef.current = null
-    // });
-    //
-    // console.log('Interaction Added MouseLeave');
-    //
-    // map.on('click', 'players', (e) => {
-    //   const feature = e.features ? e.features[0] : null;
-    //   if (!feature) return;
-    //
-    //   const clickedId = feature.id;
-    //
-    //   if (popupLockedRef.current !== null) {
-    //     map.setFeatureState(
-    //         { source: 'players', id: popupLockedRef.current },
-    //         { selected: false }
-    //     );
-    //   }
-    //
-    //   popupLockedRef.current = clickedId;
-    //
-    //   map.setFeatureState(
-    //       { source: 'players', id: clickedId },
-    //       { selected: true }
-    //   );
-    //
-    //   const coordinates = feature.geometry.coordinates.slice();
-    //   const username = feature.properties.username;
-    //   const team = feature.properties.team;
-    //   const playerId = feature.properties._id;
-    //   const roundId = feature.properties.roundId;
-    //
-    //   console.warn(roundId)
-    //
-    //   setTimeout(() => {
-    //     const challengeBtn = document.getElementById('challenge-player-btn');
-    //     if (challengeBtn) {
-    //       console.log('Challenge Button ', challengeBtn);
-    //       challengeBtn.addEventListener('click', () => {
-    //         Meteor.call('challengePlayer', {roundId, targetId: playerId}, (err, res) => {
-    //           if (err) {
-    //             alert(`Challenge failed: ${err.reason}`);
-    //           } else {
-    //             alert(`Challenge sent to ${username}!`);
-    //           }
-    //         });
-    //       });
-    //     }
-    //   }, 100);
-    // });
-    //
-    // console.log('Interaction Added MouseClick');
-    //
-    // map.on('click', (e) => {
-    //   const features = map.queryRenderedFeatures(e.point, {
-    //     layers: ['players']
-    //   });
-    //
-    //   if (features.length === 0 && popupLockedRef.current !== null) {
-    //     popup.remove();
-    //     popupLockedRef.current = null;
-    //   }
-    // });
-    //
-    // console.log('Interaction Added MouseClick Map');
-
     setPlayersLoaded(true)
   }
 
-  // const getPopupHTML = (_id, username, team) => {
-  //   if(_id === Meteor.userId()
-  //       // || team === TEAMS.ZOMBIE || userInfo.team === TEAMS.SURVIVOR
-  //   ) {
-  //     return `<p><strong>${username}</strong></p>
-  //             <p>${team}</p>`
-  //   }
-  //
-  //   return `<p><strong>${username}</strong></p>
-  //           <p>${team}</p>
-  //           <button id="challenge-player-btn" class="challengeButton">Start Chase</button>`
-  // }
-
-  const updateMapData = (geojson) => {
+  const updateMapData = (geojson, geojsonDrones) => {
     console.log(geojson)
     map.getSource('players').setData(geojson);
+    console.log(geojsonDrones)
+    map.getSource('drones').setData(geojsonDrones);
     map.moveLayer('survivors')
     map.moveLayer('zombies')
+    map.moveLayer('survivor-drones')
   }
 
   useEffect(() => {
@@ -252,24 +148,31 @@ function MapPlayersLayer({mapRef, players}) {
     console.log('Check Players Data', players);
 
     let geojson
+    let geojsonDrones
     if(isPlayersLoaded && players)
-      geojson = playerGeoJson(players);
+    {
+      geojson = playerGeoJson(players)
+      geojsonDrones = generateAllPlayerDots(players);
+
+    }
 
     if(map == null) return;
 
-    if (map.getSource('players')) {
+    if (map.getSource('players') && map.getSource('drones')) {
       console.log('Player source already exists, skipping');
-      updateMapData(geojson);
+      updateMapData(geojson, geojsonDrones);
     }
     else if (!map.getSource('players')) {
       console.log(`Player source doesn't exists, setData`);
-      createMapData(geojson);
+      createMapData(geojson, geojsonDrones);
     }
 
   }, [players, isPlayersLoaded]);
 
   return null;
 };
+
+export default MapPlayersLayer;
 
 function createTrianglePNG(
     size = 64,
@@ -308,4 +211,33 @@ function createTrianglePNG(
   return canvas.toDataURL("image/png");
 }
 
-export default MapPlayersLayer;
+function generateAllPlayerDots(players) {
+  const features = [];
+
+  players.forEach(player => {
+    const lng = player.lnglat.coordinates[0]
+    const lat = player.lnglat.coordinates[1]
+    const radius = 9;
+    const droneCount = player.droneCount
+
+    const center = turf.point([lng, lat]);
+
+    for (let i = 0; i < droneCount; i++) {
+      const bearing = (360 / droneCount) * i;
+
+      const drone = turf.destination(
+          center,
+          radius / 1000, // meters → km
+          bearing
+      );
+
+      drone.properties = {
+        playerId: player._id
+      };
+
+      features.push(drone);
+    }
+  });
+
+  return turf.featureCollection(features);
+}

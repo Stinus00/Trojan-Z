@@ -34,10 +34,19 @@ export const PlayerSchema = new SimpleSchema({
         type: TEAMS,
         defaultValue: TEAMS.SURVIVOR,
     },
+
     droneCount: {
         type: SimpleSchema.Integer,
         defaultValue: 5,
     },
+    healthDrones: {
+        type: Number,
+        defaultValue: 50,
+    },
+    endTimeDrones: {
+        type: Date,
+    },
+
     createdAt: {
         type: Date,
         defaultValue: new Date(),

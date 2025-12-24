@@ -1,9 +1,8 @@
-import { Meteor } from 'meteor/meteor';
-import { check } from 'meteor/check';
-import { PlayersCollection } from './collection';
-import { Roles } from 'meteor/roles'
+import {Meteor} from 'meteor/meteor';
+import {check} from 'meteor/check';
+import {PlayersCollection} from './collection';
+import {Roles} from 'meteor/roles'
 import {ROLES} from "../accounts/enums";
-import {VisitedZonesCollection} from "../visited_zones/collection";
 
 const metersToRadian = (meters) => meters / 6378137;
 
@@ -140,8 +139,31 @@ Meteor.methods({
     async setLastVisitTime(playerId) {
         await PlayersCollection.updateAsync(
             { _id: playerId },
-            { $set: {lastVisited: new Date() } }
+            { $set: { lastVisited: new Date() } }
         );
+    },
+
+    async healTarget(playerId, currentHealth, healing = 50, days = 0) {
+        let newHealth = currentHealth + healing
+        if(newHealth > 100)
+            newHealth = 100
+
+        let newDate
+        if(days > 0)
+            newDate = getDateHealing(newHealth, days)
+        else
+            newDate = getDateHealing(newHealth)
+
+        console.log(new Date())
+        console.log(newDate)
+
+        await PlayersCollection.updateAsync(
+            { _id: playerId },
+            {
+                $set: { endTimeDrones: newDate },
+                $inc : { healthDrones: healing }
+            }
+        )
     },
 
     async setRoleAllPlayers() {
@@ -187,4 +209,11 @@ function convertToDate(date) {
     const year = date.getFullYear()
 
     return `${year}-${month}-${day}`
+}
+
+function getDateHealing(newHealth, days = 3) {
+    const increment = (days * newHealth) / 100
+
+    const date = new Date()
+    return new Date(date.getTime() + increment * 24 * 60 * 60 * 1000)
 }
