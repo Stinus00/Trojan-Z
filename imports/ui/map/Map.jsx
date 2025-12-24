@@ -1,19 +1,23 @@
 import React, {useRef, useEffect, useState} from 'react';
 import { Meteor } from "meteor/meteor";
 import { Tracker } from 'meteor/tracker'
+import { useNavigate } from "react-router-dom";
 
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import MapCircleScanner from "./layers/MapCircleScannerLayer";
 import {updatePlayerLocation} from "/functions/map/updatePlayerLocation";
-import {nearbyPlayers} from "/functions/map/nearbyPlayers";
-import _ from "lodash";
-import MapPlayersLayer from "./layers/MapPlayersLayer";
 
+import _ from "lodash";
 import {TEAMS} from "../../api/battles/enums";
+import MapPlayersLayer from "./layers/MapPlayersLayer";
 import MapZonesLayer from "./layers/MapZonesLayer";
+
+import {nearbyPlayers} from "/functions/map/nearbyPlayers";
 import {nearbyZones} from "../../../functions/map/nearbyZones";
 import checkBeforProceedMap from "../../../functions/map/checkBeforeProcceedMap";
+import ZoneActionModal from "./layers/popups/ZoneActionModal";
+import PoinstPopup from "./layers/popups/PointsPopup";
 
 export const MapboxMap = () => {
     mapboxgl.accessToken = Meteor.settings.public.mapbox_key;
@@ -29,12 +33,17 @@ export const MapboxMap = () => {
     const [playerHeading, setPlayerHeading] = useState(0)
     const detectionRadius = 100;
 
+    const [clickedZone, setClickedZone] = useState(null)
     const [mapLoaded, setMapLoaded] = useState(false);
 
     const [players, setPlayers] = useState(null)
     const [zones, setZones] = useState(null)
 
+    const [pointPopups, setPointPopups] = useState([])
+
     const userId = Meteor.userId();
+
+    let navigate = useNavigate();
 
     Tracker.autorun(() => {
         const userId = Meteor.userId();
@@ -43,6 +52,8 @@ export const MapboxMap = () => {
             localStorage.removeItem('userInfo');
             localStorage.removeItem('next-round');
             console.log('User logged out (via Tracker) and localStorage cleared');
+
+            navigate('/')
         }
     });
 
@@ -150,6 +161,14 @@ export const MapboxMap = () => {
         });
     }, [coordinates, playerHeading]);
 
+    useEffect(() => {
+        if(clickedZone)
+        {
+            const zoneActionModal = document.getElementById('zone_action_modal');
+            zoneActionModal.showModal()
+        }
+    }, [clickedZone]);
+
     window.addEventListener("deviceorientationabsolute", e => {
         if (e.alpha != null) {
             const heading = 360 - e.alpha; // convert to compass bearing
@@ -201,8 +220,11 @@ export const MapboxMap = () => {
             />
 
             {mapLoaded && <MapCircleScanner ref={mapScannerRef} mapRef={mapRef} coordinates={coordinates} detectionRadius={detectionRadius}/>}
-            {mapLoaded && <MapPlayersLayer players={playersMock} mapRef={mapRef}/>}
-            {mapLoaded && <MapZonesLayer zones={zones} mapRef={mapRef}/>}
+            {mapLoaded && <MapZonesLayer zones={zones} mapRef={mapRef} setClickedZone={setClickedZone}/>}
+            {mapLoaded && <MapPlayersLayer players={players} mapRef={mapRef}/>}
+
+            {mapLoaded && <ZoneActionModal zone={clickedZone} setClickedZone={setClickedZone} setPointPopups={setPointPopups}/>}
+            <PoinstPopup pointPopups={pointPopups}/>
         </>
     )
 }

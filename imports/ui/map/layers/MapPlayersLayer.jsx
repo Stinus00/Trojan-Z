@@ -61,6 +61,7 @@ function MapPlayersLayer({mapRef, players}) {
     map.addLayer({
       id: 'survivors',
       type: 'circle',
+      slot: 'top',
       source: 'players',
       filter: ['==', ['get', 'team'], TEAMS.SURVIVOR],
       paint: {
@@ -79,6 +80,7 @@ function MapPlayersLayer({mapRef, players}) {
     map.addLayer({
       id: 'zombies',
       type: 'symbol',
+      slot: 'top',
       source: 'players',
       filter: ['==', ['get', 'team'], TEAMS.ZOMBIE],
       layout: {
@@ -239,6 +241,8 @@ function MapPlayersLayer({mapRef, players}) {
   const updateMapData = (geojson) => {
     console.log(geojson)
     map.getSource('players').setData(geojson);
+    map.moveLayer('survivors')
+    map.moveLayer('zombies')
   }
 
   useEffect(() => {

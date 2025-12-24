@@ -8,6 +8,9 @@ import '/imports/api/battles/methods';
 import '/imports/api/zones/publications';
 import '/imports/api/zones/collection';
 import '/imports/api/zones/methods';
+import '/imports/api/visited_zones/publications'
+import '/imports/api/visited_zones/collection'
+import '/imports/api/visited_zones/methods'
 import '/imports/api/accounts/methods';
 import './accounts';
 

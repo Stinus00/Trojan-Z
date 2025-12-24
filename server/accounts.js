@@ -20,6 +20,7 @@ Accounts.onCreateUser(async (options, user) => {
         email: user.emails[0].address,
         lnglat: {type: 'Point', coordinates: [0, 0]},
         radius: 50,
+        droneCount: 5,
         team: TEAMS.SURVIVOR,
         createdAt: new Date(),
     });

@@ -5,13 +5,11 @@ import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import * as turf from "@turf/turf";
 import {ZONECOLOR, ZONETYPE} from "../../../api/zones/enums";
-import DisinfectionZonePopup from "./popups/DisinfectionZonePopup";
-import DropOffZonePopup from "./popups/DropOffZonePopup";
-import ResupplyZonePopup from "./popups/ResupplyZonePopup";
+import ZoneActionModal from "./popups/ZoneActionModal";
 
 // import '/imports/styling/PopupStyle.css'
 
-function MapZonesLayer({mapRef, zones}) {
+function MapZonesLayer({mapRef, zones, setClickedZone}) {
   const [isZonesLoaded, setIsZonesLoaded] = useState(false);
 
   const popupLockedRef = useRef(null);
@@ -26,7 +24,7 @@ function MapZonesLayer({mapRef, zones}) {
 
       const zone = zones[id]
       const center = zone.lnglat.coordinates;
-      const options = {steps: 30, units: "meters", properties: {type: zone.type}};
+      const options = {steps: 30, units: "meters", properties: {type: zone.type, zone}};
       const circle = turf.circle(center, zone.size, options);
 
       featureList.push(circle)
@@ -48,6 +46,7 @@ function MapZonesLayer({mapRef, zones}) {
     mapRef.current.addLayer({
       id: 'outline',
       type: 'line',
+      slot: 'middle',
       source: 'zones',
       layout: {},
       paint: {
@@ -67,6 +66,7 @@ function MapZonesLayer({mapRef, zones}) {
     mapRef.current.addLayer({
       id: 'disinfection',
       type: 'fill',
+      slot: 'top',
       source: 'zones',
       layout: {},
       filter: ['==', ['get', 'type'], ZONETYPE.DISINFECTION],
@@ -78,6 +78,7 @@ function MapZonesLayer({mapRef, zones}) {
     map.addLayer({
       id: 'drop-off',
       type: 'fill',
+      slot: 'top',
       source: 'zones',
       filter: ['==', ['get', 'type'], ZONETYPE.DROPOFF],
       paint: {
@@ -85,10 +86,10 @@ function MapZonesLayer({mapRef, zones}) {
         'fill-opacity': 0.5
       }
     });
-
     map.addLayer({
       id: 'resupply',
       type: 'fill',
+      slot: 'top',
       source: 'zones',
       filter: ['==', ['get', 'type'], ZONETYPE.RESUPPLY],
       paint: {
@@ -99,10 +100,10 @@ function MapZonesLayer({mapRef, zones}) {
 
     console.log('Layers Added');
 
-    const popup = new mapboxgl.Popup({
-      closeButton: false,
-      closeOnClick: false
-    });
+    // const popup = new mapboxgl.Popup({
+    //   closeButton: false,
+    //   closeOnClick: false
+    // });
 
     map.on('mouseenter', ['disinfection', 'resupply', 'drop-off'], (e) => {
       map.getCanvas().style.cursor = 'pointer';
@@ -132,14 +133,16 @@ function MapZonesLayer({mapRef, zones}) {
         // const username = feature.properties.username;
         const type = feature.properties.type;
 
-        const popupDom = document.createElement("div")
-        const root = createRoot(popupDom);
-        root.render(getPopupHTML('test', coordinates, type));
+        // const popupDom = document.createElement("div")
+        // const root = createRoot(popupDom);
+        // root.render(getPopupHTML('test', coordinates, type, feature.properties.zone));
 
-        popup
-            .setLngLat(coordinates)
-            .setDOMContent(popupDom)
-            .addTo(map);
+        openModal(feature.properties.zone)
+
+        // popup
+        //     .setLngLat(coordinates)
+        //     .setDOMContent(popupDom)
+        //     .addTo(map);
 
       map.setFeatureState(
           {source: 'zones', id: featureId},
@@ -156,26 +159,16 @@ function MapZonesLayer({mapRef, zones}) {
       });
 
       if (features.length === 0) {
-        popup.remove();
-        popupLockedRef.current = null;
+        // popup.remove();
+        // popupLockedRef.current = null;
       }
 
       setIsZonesLoaded(true)
     })
   }
 
-  const getPopupHTML = (id="test", coordinates, type) => {
-
-    switch (type) {
-      case 'disinfection' :
-        return <DisinfectionZonePopup/>
-      case 'drop-off' :
-        return <DropOffZonePopup/>
-      case 'resupply' :
-        return <ResupplyZonePopup/>
-      default:
-        return <h2>Test</h2>
-    }
+  const openModal = (zone) => {
+    setClickedZone(zone)
   }
 
   const updateMapData = (geojson) => {

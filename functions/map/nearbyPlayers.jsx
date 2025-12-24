@@ -3,6 +3,7 @@ import _ from "lodash";
 
 export function nearbyPlayers(userId, coordinates, detectionRadius, setPlayers, mapScannerRef, mapLoaded) {
     const regionalPlayersRef = useRef([]);
+    const [once, setOnce] = useState(false);
 
     const distance = (a, b) => {
         const R = 6371000;
@@ -26,23 +27,30 @@ export function nearbyPlayers(userId, coordinates, detectionRadius, setPlayers, 
                 if (err) {
                     console.error('Error:', err);
                 } else {
-                    console.log('Nearby players:', res);
+                    console.log('Nearby players Large Area:', res);
                     regionalPlayersRef.current = res;
                 }
             });
         }
 
-        fetchLarge()
-
         let interval = null
 
-        if(coordinates !== [0,0])
+        if(coordinates[0] !== 0 && coordinates[1] !== 0 && once === false)
+        {
+            fetchLarge()
             interval = setInterval(fetchLarge, 60_000);
+            setOnce(true)
+        }
         return () => clearInterval(interval);
-    }, [detectionRadius]);
+    }, [coordinates]);
 
     useEffect(() => {
         const updatePlayers = () => {
+
+            console.log('----- MAP REGIONAL PLAYERS -----')
+            console.log(regionalPlayersRef.current)
+
+            regionalPlayersRef.current.map(item => console.log(item));
             const ids = regionalPlayersRef.current.map(p => p._id);
 
             Meteor.call('getNearbyPlayerPositions', ids, (err, res) => {
@@ -61,15 +69,18 @@ export function nearbyPlayers(userId, coordinates, detectionRadius, setPlayers, 
 
                     // Filter for inner radius
                     const nearby = updated.filter(p => {
-                        if (!p.location?.coordinates) return false;
+                        console.log(p)
+                        if (!p.lnglat?.coordinates) return false;
                         const [lng, lat] = coordinates;
-                        const [lng2, lat2] = p.location.coordinates;
-                        return distance({ lat, lng }, { lat: lat2, lng: lng2 }) <= (detectionRadius * 10);
+                        const [lng2, lat2] = p.lnglat.coordinates;
+                        return distance({ lat, lng }, { lat: lat2, lng: lng2 }) <= (detectionRadius * 1000);
                     });
 
                     mapScannerRef.current.triggerScanAnimation();
 
-                    setPlayers(nearby);
+                    console.log(updated)
+
+                    setPlayers(updated);
                 }
             });
         }

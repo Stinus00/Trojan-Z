@@ -2,6 +2,8 @@ import { Meteor } from 'meteor/meteor';
 import { check } from 'meteor/check';
 import { PlayersCollection } from './collection';
 import { Roles } from 'meteor/roles'
+import {ROLES} from "../accounts/enums";
+import {VisitedZonesCollection} from "../visited_zones/collection";
 
 const metersToRadian = (meters) => meters / 6378137;
 
@@ -44,7 +46,6 @@ Meteor.methods({
 
         return {playersPromise, total};
     },
-
     async getPlayerById(playerId = this.userId) {
 
         const existing = await PlayersCollection.findOneAsync({
@@ -58,12 +59,12 @@ Meteor.methods({
 
     async getNearbyPlayerPositions(ids) {
         check(ids, [String]);
+        console.log("ids:", ids)
         return PlayersCollection.find(
             { _id: { $in: ids } },
             { fields: { _id: 1, lnglat: 1 } }
         ).fetch();
     },
-
     async getNearbyPlayersLargeArea(coordinates, radiusInMeters){
 
         console.log("--- Coordinates: ", coordinates);
@@ -106,6 +107,42 @@ Meteor.methods({
 
         console.log([lng, lat])
     },
+    async updateRolesPlayer(playerId, updatedRoles) {
+        const allRoles = []
+        const roleKeys = Object.keys(ROLES)
+        for (let i = 0; i < roleKeys.length; i++) {
+            allRoles.push(ROLES[roleKeys[i]])
+        }
+
+        await Roles.removeUsersFromRolesAsync(playerId, allRoles)
+        await Roles.addUsersToRolesAsync(playerId, updatedRoles);
+    },
+    async addPointsPlayer(playerId, amount) {
+        await PlayersCollection.updateAsync(
+            { _id: playerId },
+            { $inc: { points: amount } }
+        );
+    },
+
+    async checkLastVisitTodayTime(playerId) {
+        const existing = await PlayersCollection.findOneAsync({
+            _id: playerId
+        }, {
+            fields: { _id: 1, lastVisited: 1 }
+        })
+
+        console.log('lastVisited', existing)
+
+        const last = existing.lastVisited
+
+        return !!(last && isToday(last));
+    },
+    async setLastVisitTime(playerId) {
+        await PlayersCollection.updateAsync(
+            { _id: playerId },
+            { $set: {lastVisited: new Date() } }
+        );
+    },
 
     async setRoleAllPlayers() {
         const players = await PlayersCollection.find().fetch()
@@ -132,3 +169,22 @@ Meteor.methods({
         Meteor.users.removeAsync({_id: playerId})
     },
 });
+
+function isToday(date) {
+    const now = new Date()
+    const previous = new Date(date)
+
+    const nowString = convertToDate(now)
+    const previousString = convertToDate(previous)
+
+    return nowString === previousString;
+
+}
+
+function convertToDate(date) {
+    const day = date.getDate()
+    const month = date.getMonth()
+    const year = date.getFullYear()
+
+    return `${year}-${month}-${day}`
+}

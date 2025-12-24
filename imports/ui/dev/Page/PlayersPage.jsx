@@ -5,9 +5,11 @@ import getTotal from "../../../../functions/getTotal";
 import TableNav from "./TableNav";
 import {deleteButton, editButton, resetPasswordButton} from "../buttons/actionButtons";
 import {resetPasswordSVG} from "../buttons/svg/actionButtonSVG";
+import EditRoles from "./PlayersPage/Modal/EditRoles";
 
 const PlayersPage = () => {
     const [players, setPlayers] = useState([])
+    const [editPlayer, setEditPlayer] = useState(null)
 
     const [page, setPage] = useState(1)
     const [totalPages, setTotalPages] = useState(0)
@@ -28,7 +30,15 @@ const PlayersPage = () => {
             }
         });
     }
-
+    function updateRoles(player, updatedRoles) {
+        Meteor.call('updateRolesPlayer', player._id, updatedRoles, (error, result) => {
+            if(error) {
+                console.error(error)
+            }
+        })
+        getPlayers()
+        setEditPlayer(null)
+    }
     function deletePlayer(id) {
         Meteor.call('deletePlayer', id)
         getPlayers()
@@ -40,6 +50,18 @@ const PlayersPage = () => {
     function changeAmount(number) {
         setAmountPerPage(number)
     }
+
+    function editPlayerRoles(player) {
+        setEditPlayer(player)
+    }
+
+    useEffect(() => {
+        if(editPlayer)
+        {
+            const editPlayerRoleModal = document.getElementById('edit_player_roles_modal');
+            editPlayerRoleModal.showModal()
+        }
+    }, [editPlayer]);
     
     return (
         <>
@@ -52,6 +74,7 @@ const PlayersPage = () => {
                         <th>Username</th>
                         <th>Email</th>
                         <th>Team</th>
+                        <th>Role(s)</th>
                         <th>Actions</th>
                     </tr>
                     </thead>
@@ -68,8 +91,12 @@ const PlayersPage = () => {
                                         <div className="badge badge-soft badge-outline badge-success">Zombie</div>
                                     }
                                 </td>
+                                <td>{player.roles.map((role) => (
+                                    <div className={`badge mr-1 badge-soft badge-outline ${role === 'admin' ? 'badge-secondary' : 'badge-accent'}`}>{role}</div>
+                                ))}</td>
                                 <th>
-                                    {resetPasswordButton({onClick: () => alert('edit')})}
+                                    {editButton({onClick: () => editPlayerRoles(player), tooltip: 'Edit Roles'})}
+                                    {resetPasswordButton({onClick: () => alert('email sent (not really)')})}
                                     {deleteButton({onClick: () => deletePlayer(player._id)})}
                                 </th>
                             </tr>
@@ -80,6 +107,7 @@ const PlayersPage = () => {
             </div>
             <br/>
 
+            <EditRoles player={editPlayer} setEditPlayer={setEditPlayer} updateRoles={updateRoles}/>
             <TableNav page={page} totalPages={totalPages} changePage={changePage} changeAmount={changeAmount}/>
         </>
     )
