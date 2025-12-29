@@ -2,7 +2,7 @@ import React from "react";
 import { Meteor } from "meteor/meteor";
 import { LuPackage, LuHeart, LuUser } from "react-icons/lu";
 
-const ZoneActionModal = ({zone, setClickedZone, setPointPopups}) => {
+const ZoneActionModal = ({zoneFeatures, setClickedZone, setPointPopups}) => {
     const close = () => {
         const zoneActionModal = document.getElementById('zone_action_modal');
         setClickedZone(null)
@@ -33,44 +33,69 @@ const ZoneActionModal = ({zone, setClickedZone, setPointPopups}) => {
 
         const now = Date.now()
 
-        // Create points popup
-        await createPointsPopup(basePoints, bonuses, totalPoints, now, setPointPopups)
+        let message = ''
 
         // Todo Do Something
         switch (action) {
             case 'units': {
-                // - Drop-off
-                // Todo: Add drones
-                // Todo: Restore a bit of health
+                // = Drop-off
+                // + Todo: Add drones
+                // + Todo: Restore a bit of health
 
+                // Adds drones to player
+                Meteor.call('addDrones', Meteor.userId(), 2, (err, res) => {
+                    if(err)
+                        console.error(err)
+                    else
+                        console.log('drones added', res)
+                })
 
+                message += `2 Drones gained\n`
+
+                // Restores health to player
+                // Sets end date to a later date depending on health gained
+                Meteor.call('healTarget', Meteor.userId(), 20, (err, res) => {
+                    if(err)
+                        console.error(err)
+                })
+                message += `Healed 50 health points\n`
 
                 break;
             }
             case 'heal': {
-                // - Disinfection
-                // Todo: Restore health
-                // // Todo: Set end timer to later date
-                // // Todo: Add Health
+                // = Disinfection
+                // + Todo: Restore health
+                // // + Todo: Set end timer to later date
+                // // + Todo: Add Health
 
-                Meteor.call('healTarget', Meteor.userId(), 30, (err, res) => {
+                // Restores health to player
+                // Sets end date to a later date depending on health gained
+                Meteor.call('healTarget', Meteor.userId(), 50, (err, res) => {
                     if(err)
                         console.error(err)
                     else
-                        console.log(res)
+                    {
+                        console.log('healing', res)
+                    }
                 })
+                message += `Healed 50 health points\n`
 
                 // Todo: Stop infection
-                // // Todo: stop battle
-                // // Todo: set winner
+                // // Todo: Stop battle
+                // // Todo: Set winner
                 break;
             }
             case 'items': {
                 // - Resupply
                 // Todo: Give player Items
+                message += 'test'
+                // For now just gives points
                 break;
             }
         }
+
+        // Create points popup
+        await createPointsPopup(basePoints, bonuses, totalPoints, now, setPointPopups, getZoneColor(), message)
 
         setClickedZone(null)
         zoneActionModal.close()
@@ -130,10 +155,12 @@ const ZoneActionModal = ({zone, setClickedZone, setPointPopups}) => {
     // const isOnCooldown = cooldownInfo.isOnCooldown;
     // const remainingTime = cooldownInfo.remainingTime;
 
-    if(!zone)
+    if(!zoneFeatures || !zoneFeatures.zone)
         return
 
-    const zoneJSON = JSON.parse(zone)
+    console.log(zoneFeatures)
+
+    const zoneJSON = JSON.parse(zoneFeatures.zone)
 
     const actionInfo = getActionInfo();
     const Icon = actionInfo.icon;
@@ -150,7 +177,7 @@ const ZoneActionModal = ({zone, setClickedZone, setPointPopups}) => {
 
                 {/* Modal */}
                 <div
-                    className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-md mx-4">
+                    className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 max-w-md mx-4 w-full ml-0">
                     <div className="bg-slate-800 rounded-lg border border-slate-700 shadow-xl">
                         {/* Header */}
                         <div className={`${getZoneColor()} p-4 rounded-t-lg flex items-center justify-between`}>
@@ -182,11 +209,11 @@ const ZoneActionModal = ({zone, setClickedZone, setPointPopups}) => {
                                 </div>
                             </div>
 
-                            {/*{!isPlayerInZone && (*/}
-                            {/*    <div className="bg-red-500/10 border border-red-500/50 rounded p-3">*/}
-                            {/*        <p className="text-red-500 text-sm">You are not in this zone</p>*/}
-                            {/*    </div>*/}
-                            {/*)}*/}
+                            {!zoneFeatures.inRange && (
+                                <div className="bg-red-500/10 border border-red-500/50 rounded p-3">
+                                    <p className="text-red-500 text-sm">You are not in this zone</p>
+                                </div>
+                            )}
 
                             {/*{isOnCooldown && (*/}
                             {/*    <div className="bg-red-500/10 border border-red-500/50 rounded p-3">*/}
@@ -196,11 +223,15 @@ const ZoneActionModal = ({zone, setClickedZone, setPointPopups}) => {
 
                             <button
                                 onClick={() => {
-                                    // if (selectedPlayer && isPlayerInZone && !isOnCooldown) {
+                                    if (zoneFeatures.inRange
+                                        // && !isOnCooldown
+                                    ) {
                                         click(actionInfo.action, actionInfo.points).then(console.log('clicked'));
-                                    // }
+                                    }
                                 }}
-                                // disabled={!selectedPlayer || !isPlayerInZone || isOnCooldown}
+                                disabled={!zoneFeatures.inRange
+                                    // || isOnCooldown
+                            }
                                 className={`w-full cursor-pointer ${actionInfo.buttonColor} text-white p-3 rounded flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed`}
                             >
                                 {/*<Icon className="w-5 h-5" />*/}
@@ -244,7 +275,6 @@ async function getDailyVisitPoints(bonuses, reward = 30) {
 
     return dailyVisitPoints
 }
-
 async function getDiscoveryPoints(bonuses, zoneJSON, reward = 20) {
     // Add +20 points on first zone visit per player
     const discoverPoints = await new Promise((resolve, reject) => Meteor.call('checkVisitedZonePlayer', zoneJSON._id, Meteor.userId(), (err, res) => {
@@ -274,15 +304,17 @@ async function getDiscoveryPoints(bonuses, zoneJSON, reward = 20) {
     return discoverPoints
 }
 
-async function createPointsPopup(basePoints, bonuses, totalPoints, now, setPointPopups) {
+async function createPointsPopup(basePoints, bonuses, totalPoints, now, setPointPopups, typeColor, message) {
     // Creates a popup to show Points gained to player
-    if (basePoints > 0 || bonuses.length > 0) {
+    // if (basePoints > 0 || bonuses.length > 0) {
         const pointPopups = []
         const popupId = `popup-${now}`
         const pointPopup = {
             id: popupId,
             total: totalPoints,
-            bonuses
+            bonuses,
+            typeColor,
+            message
         }
 
         pointPopups.push(pointPopup)
@@ -293,5 +325,5 @@ async function createPointsPopup(basePoints, bonuses, totalPoints, now, setPoint
         setTimeout(() => {
             setPointPopups(prev => prev.filter(p => p.id !== popupId));
         }, 2500);
-    }
+    // }
 }

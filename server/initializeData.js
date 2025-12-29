@@ -1,6 +1,7 @@
 import { Accounts } from 'meteor/accounts-base';
 import { PlayersCollection } from '/imports/api/players/collection';
 import { Roles } from 'meteor/roles'
+import {DronesCollection} from "../imports/api/drones/collection";
 
 async function insertPlayer({ username, email, password}) {
     const userId = Accounts.createUser({
@@ -50,6 +51,7 @@ export async function initializeDatabase()
 
     // // REMOVE ALL FOR TESTING
     // await PlayersCollection.removeAsync({});
+    // await DronesCollection.removeAsync({});
     // await Meteor.users.removeAsync({});
     // console.log('All Players Removed');
 

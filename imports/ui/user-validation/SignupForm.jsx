@@ -1,6 +1,7 @@
 import { Accounts} from 'meteor/accounts-base';
 import { Meteor } from 'meteor/meteor';
-import React, { useState } from 'react';
+import { Tracker } from 'meteor/tracker'
+import React, {useEffect, useState} from 'react';
 import { useNavigate } from 'react-router-dom';
 // import '/imports/styling/Login.css'
 
@@ -27,6 +28,13 @@ export const SignupForm = () => {
 
         return exists
     }
+
+    useEffect(() => {
+        const userId = Meteor.userId()
+        if (userId) {
+            navigate('/map');
+        }
+    }, []);
 
     const submit = async e => {
         try {

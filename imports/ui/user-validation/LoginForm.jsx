@@ -1,5 +1,6 @@
 import { Meteor } from 'meteor/meteor';
-import React, { useState } from 'react';
+import { Tracker } from 'meteor/tracker'
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 // import '/imports/styling/Login.css'
@@ -18,6 +19,13 @@ export const LoginForm = () => {
     const [error, setError] = useState(errorSample);
 
     const navigate = useNavigate();
+
+    useEffect(() => {
+        const userId = Meteor.userId()
+        if (userId) {
+            navigate('/map');
+        }
+    }, []);
 
     const submit = e => {
         e.preventDefault();

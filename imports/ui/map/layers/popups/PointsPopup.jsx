@@ -17,8 +17,6 @@ const PointsPopup = ({pointPopups}) => {
         })
     }, [mydivRef.current]);
     
-    console.log(pointPopups)
-
     return (
         <div>
             {pointPopups.map(popup => {
@@ -38,6 +36,9 @@ const PointsPopup = ({pointPopups}) => {
                         }}
                     >
                         <div className="bg-slate-900/95 text-white px-3 py-2 rounded-lg border-2 border-yellow-500 shadow-lg min-w-max" style={{ marginTop: '-60px' }}>
+                            <div className={`top-0 rounded-md ${popup.typeColor} whitespace-pre-line stroke-black`}>
+                                <p>{popup.message}</p>
+                            </div>
                             {popup.bonuses.map((bonus, idx) => (
                                 <div key={idx} className="text-center text-green-400 font-bold text-sm">
                                     +{bonus.points} {bonus.label}

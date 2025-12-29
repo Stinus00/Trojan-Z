@@ -18,6 +18,7 @@ import {nearbyZones} from "../../../functions/map/nearbyZones";
 import checkBeforProceedMap from "../../../functions/map/checkBeforeProcceedMap";
 import ZoneActionModal from "./layers/popups/ZoneActionModal";
 import PoinstPopup from "./layers/popups/PointsPopup";
+import DronesTimer from "./DronesTimer";
 
 export const MapboxMap = () => {
     mapboxgl.accessToken = Meteor.settings.public.mapbox_key;
@@ -78,9 +79,11 @@ export const MapboxMap = () => {
 
     getLngLat()
 
-    updatePlayerLocation(setCoordinates, mapLoaded)
-    nearbyPlayers(userId, coordinates, detectionRadius, setPlayers, mapScannerRef, mapLoaded)
-    nearbyZones(userId, coordinates, detectionRadius, setZones, mapScannerRef, mapLoaded)
+    let timeout = 5_000
+
+    updatePlayerLocation(setCoordinates, timeout)
+    nearbyPlayers(userId, coordinates, detectionRadius, setPlayers, mapScannerRef, mapLoaded, timeout)
+    nearbyZones(userId, coordinates, detectionRadius, setZones, mapScannerRef, mapLoaded, timeout)
 
     function initializeMap() {
         console.log("✅ Initializing map...");
@@ -220,11 +223,12 @@ export const MapboxMap = () => {
             />
 
             {mapLoaded && <MapCircleScanner ref={mapScannerRef} mapRef={mapRef} coordinates={coordinates} detectionRadius={detectionRadius}/>}
-            {mapLoaded && <MapZonesLayer zones={zones} mapRef={mapRef} setClickedZone={setClickedZone}/>}
-            {mapLoaded && <MapPlayersLayer players={players} mapRef={mapRef}/>}
+            {mapLoaded && <MapZonesLayer zones={zones} mapRef={mapRef} coordinates={coordinates}/>}
+            {mapLoaded && <MapPlayersLayer players={players} mapRef={mapRef} setClickedZone={setClickedZone}/>}
 
-            {mapLoaded && <ZoneActionModal zone={clickedZone} setClickedZone={setClickedZone} setPointPopups={setPointPopups}/>}
+            {mapLoaded && <ZoneActionModal zoneFeatures={clickedZone} setClickedZone={setClickedZone} setPointPopups={setPointPopups}/>}
             <PoinstPopup pointPopups={pointPopups}/>
+            <DronesTimer/>
         </>
     )
 }

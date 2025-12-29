@@ -6,14 +6,13 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import * as turf from "@turf/turf";
 import {ZONECOLOR, ZONETYPE} from "../../../api/zones/enums";
 import ZoneActionModal from "./popups/ZoneActionModal";
+import _ from "lodash";
 
 // import '/imports/styling/PopupStyle.css'
 
-function MapZonesLayer({mapRef, zones, setClickedZone}) {
+function MapZonesLayer({mapRef, zones, coordinates}) {
   const [isZonesLoaded, setIsZonesLoaded] = useState(false);
-
-  const popupLockedRef = useRef(null);
-  const clickedFeatureIdRef = useRef(null);
+  const [geoJson, setGeoJson] = useState([])
 
   const map = mapRef.current
 
@@ -24,7 +23,7 @@ function MapZonesLayer({mapRef, zones, setClickedZone}) {
 
       const zone = zones[id]
       const center = zone.lnglat.coordinates;
-      const options = {steps: 30, units: "meters", properties: {type: zone.type, zone}};
+      const options = {steps: 30, units: "meters", properties: {type: zone.type, name: zone.name, zone}};
       const circle = turf.circle(center, zone.size, options);
 
       featureList.push(circle)
@@ -40,8 +39,6 @@ function MapZonesLayer({mapRef, zones, setClickedZone}) {
       generateId: true,
       data: geojson
     });
-
-    console.log(map.getSource('zones')._options.data);
 
     mapRef.current.addLayer({
       id: 'outline',
@@ -100,75 +97,13 @@ function MapZonesLayer({mapRef, zones, setClickedZone}) {
 
     console.log('Layers Added');
 
-    // const popup = new mapboxgl.Popup({
-    //   closeButton: false,
-    //   closeOnClick: false
-    // });
-
-    map.on('mouseenter', ['disinfection', 'resupply', 'drop-off'], (e) => {
-      map.getCanvas().style.cursor = 'pointer';
-    });
-
-    console.log('Interaction Added MouseEnter');
-
-    map.on('mouseleave', ['disinfection', 'resupply', 'drop-off'], (e) => {
-      map.getCanvas().style.cursor = 'grab'
-    });
-
-    console.log('Interaction Added MouseLeave');
-
-    map.on('click', ['disinfection', 'resupply', 'drop-off'], (e) => {
-      const feature = e.features ? e.features[0] : null;
-      if (!feature) return;
-
-      const featureId = feature.id;
-
-      clickedFeatureIdRef.current = featureId;
-
-        let polygon = turf.polygon(feature.geometry.coordinates)
-        let centroid = turf.centroid(polygon)
-
-        const coordinates = centroid.geometry.coordinates.slice();
-        // const _id = feature.properties._id;
-        // const username = feature.properties.username;
-        const type = feature.properties.type;
-
-        // const popupDom = document.createElement("div")
-        // const root = createRoot(popupDom);
-        // root.render(getPopupHTML('test', coordinates, type, feature.properties.zone));
-
-        openModal(feature.properties.zone)
-
-        // popup
-        //     .setLngLat(coordinates)
-        //     .setDOMContent(popupDom)
-        //     .addTo(map);
-
-      map.setFeatureState(
-          {source: 'zones', id: featureId},
-      );
-
-      console.log(feature)
-    });
-
-    console.log('Interaction Added MouseClick Zone');
-
     map.on('click', (e) => {
       const features = map.queryRenderedFeatures(e.point, {
         layers: ['disinfection', 'resupply', 'drop-off']
       });
 
-      if (features.length === 0) {
-        // popup.remove();
-        // popupLockedRef.current = null;
-      }
-
       setIsZonesLoaded(true)
     })
-  }
-
-  const openModal = (zone) => {
-    setClickedZone(zone)
   }
 
   const updateMapData = (geojson) => {
@@ -187,6 +122,8 @@ function MapZonesLayer({mapRef, zones, setClickedZone}) {
     {
       geojson = zoneFeatureCollection(zones);
 
+      setGeoJson(geojson)
+
       if(map == null) return;
 
       if (map.getSource('zones')) {
@@ -199,6 +136,38 @@ function MapZonesLayer({mapRef, zones, setClickedZone}) {
       }
     }
   }, [zones, isZonesLoaded]);
+
+  function checkPointInZones() {
+    if(!map)
+      return
+    const features = map.queryRenderedFeatures({
+      layers: ['disinfection', 'resupply', 'drop-off'] });
+    if(geoJson)
+    {
+      for (const key in features) {
+        const feature = features[key]
+        const inside = turf.booleanPointInPolygon(coordinates, feature);
+
+        if (inside) {
+          map.setFeatureState(
+              { source: 'zones', id: feature.id },
+              { active: true }
+          );
+        }
+        else {
+          map.setFeatureState(
+              { source: 'zones', id: feature.id },
+              { active: false }
+          )
+        }
+      }
+    }
+    return null;
+  }
+
+  useEffect(() => {
+    checkPointInZones()
+  }, [coordinates]);
 
   return null;
 }

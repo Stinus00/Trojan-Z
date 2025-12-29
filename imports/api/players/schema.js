@@ -41,10 +41,23 @@ export const PlayerSchema = new SimpleSchema({
     },
     healthDrones: {
         type: Number,
-        defaultValue: 50,
+        defaultValue: 100,
+    },
+    startHealthDrones: {
+        type: Number,
+    },
+    startTimeDrones : {
+        type: Date,
+    },
+    lastUpdateTimeDrones : {
+        type: Date,
     },
     endTimeDrones: {
         type: Date,
+    },
+    dronesDisabled: {
+        type: Boolean,
+        defaultValue: false
     },
 
     createdAt: {

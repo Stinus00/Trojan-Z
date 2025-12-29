@@ -1,6 +1,7 @@
 import { PlayersCollection } from '/imports/api/players/collection';
 import { Roles } from "meteor/roles";
 import {TEAMS} from "../imports/api/players/enums";
+import {DronesCollection} from "../imports/api/drones/collection";
 
 console.log('onCreateUser hook loaded');
 
@@ -20,10 +21,24 @@ Accounts.onCreateUser(async (options, user) => {
         email: user.emails[0].address,
         lnglat: {type: 'Point', coordinates: [0, 0]},
         radius: 50,
-        droneCount: 5,
+        points: 0,
         team: TEAMS.SURVIVOR,
         createdAt: new Date(),
     });
+
+    await DronesCollection.insertAsync({
+        playerId,
+        droneCount: 5,
+        healthDrones: 100,
+        startHealthDrones: 100,
+
+        startTimeDrones: new Date(),
+        lastUpdateTimeDrones: new Date(),
+        endTimeDrones: addDays(new Date(), 3),
+        dronesDisabled: false,
+
+        createdAt: new Date()
+    })
 
     user.profile = {...options.profile, playerId};
 
@@ -38,3 +53,9 @@ Accounts.onCreateUser(async (options, user) => {
 
     return user;
 });
+
+function addDays(date, days) {
+    let result = new Date(date);
+    result.setDate(result.getDate() + days);
+    return result;
+}

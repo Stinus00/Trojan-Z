@@ -11,6 +11,9 @@ import '/imports/api/zones/methods';
 import '/imports/api/visited_zones/publications'
 import '/imports/api/visited_zones/collection'
 import '/imports/api/visited_zones/methods'
+import '/imports/api/drones/publications'
+import '/imports/api/drones/collection'
+import '/imports/api/drones/methods'
 import '/imports/api/accounts/methods';
 import './accounts';
 

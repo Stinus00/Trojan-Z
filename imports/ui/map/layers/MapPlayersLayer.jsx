@@ -4,7 +4,7 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import {TEAMS, TEAMCOLORS} from "../../../api/battles/enums";
 // import '/imports/styling/PopupStyle.css'
 
-function MapPlayersLayer({mapRef, players}) {
+function MapPlayersLayer({mapRef, players, setClickedZone}) {
   const [isPlayersLoaded, setPlayersLoaded] = useState(false);
 
   const popupLockedRef = useRef(null);
@@ -113,20 +113,85 @@ function MapPlayersLayer({mapRef, players}) {
     console.log('Drones Layers Added');
 
     map.on('mouseenter', 'zombies', (e) => {
-      map.getCanvas().style.cursor = 'pointer';
-
       map.setLayoutProperty('zombies', 'icon-image', 'triangle-marker-hover');
     });
+
+    map.on('mouseenter', 'survivors', e => {
+      if (e.features.length > 0) {
+        if (hoveredFeatureIdRef.current !== null) {
+          mapRef.current.setFeatureState(
+              { source: 'players', id: hoveredFeatureIdRef.current },
+              { hover: false }
+          );
+        }
+        hoveredFeatureIdRef.current = e.features[0].id;
+        mapRef.current.setFeatureState(
+            { source: 'players', id: hoveredFeatureIdRef.current },
+            { hover: true }
+        );
+      }
+    })
 
     console.log('Mouse Enter Added')
 
     map.on('mouseleave', 'zombies', () => {
-      map.getCanvas().style.cursor = '';
-
       map.setLayoutProperty('zombies', 'icon-image', 'triangle-marker');
     });
 
+    map.on('mouseleave', 'survivors', () => {
+        if (hoveredFeatureIdRef.current !== null) {
+          mapRef.current.setFeatureState(
+              { source: 'players', id: hoveredFeatureIdRef.current },
+              { hover: false }
+          );
+        }
+    });
+
     console.log('Mouse Leave Added')
+
+    map.on('mousemove', (e) => {
+      const features = map.queryRenderedFeatures(e.point, {
+        layers: ['survivors', 'zombies', 'disinfection', 'resupply', 'drop-off']
+      });
+
+      map.getCanvas().style.cursor = features.length
+          ? 'pointer'
+          : '';
+    });
+
+    console.log('Mouse Move Added')
+
+    map.on('click', (e) => {
+      const features = map.queryRenderedFeatures(e.point, {
+        layers: ['survivors', 'zombies', 'disinfection', 'resupply', 'drop-off']
+      });
+
+      if (!features.length) return;
+
+      const feature = features[0];
+      const layerId = feature.layer.id;
+
+      switch (layerId) {
+        case 'disinfection':
+        case 'resupply':
+        case 'drop-off':
+          openModal(feature.properties.zone, feature.state.active)
+          console.log(feature.id)
+          map.setFeatureState(
+                {source: 'zones', id: feature.id},
+            );
+          break;
+
+        case 'zombies':
+        case 'survivors':
+          alert('test')
+          break;
+      }
+
+      console.log('Clicked feature:', feature);
+    });
+
+    console.log('On Click Added');
 
     setPlayersLoaded(true)
   }
@@ -136,9 +201,15 @@ function MapPlayersLayer({mapRef, players}) {
     map.getSource('players').setData(geojson);
     console.log(geojsonDrones)
     map.getSource('drones').setData(geojsonDrones);
+
+    // Move layers above Zones
     map.moveLayer('survivors')
     map.moveLayer('zombies')
     map.moveLayer('survivor-drones')
+  }
+
+  const openModal = (zone, inRange) => {
+    setClickedZone({zone, inRange})
   }
 
   useEffect(() => {
@@ -152,7 +223,7 @@ function MapPlayersLayer({mapRef, players}) {
     if(isPlayersLoaded && players)
     {
       geojson = playerGeoJson(players)
-      geojsonDrones = generateAllPlayerDots(players);
+      geojsonDrones = generateAllPlayerDrones(players);
 
     }
 
@@ -211,14 +282,14 @@ function createTrianglePNG(
   return canvas.toDataURL("image/png");
 }
 
-function generateAllPlayerDots(players) {
+function generateAllPlayerDrones(players) {
   const features = [];
 
   players.forEach(player => {
     const lng = player.lnglat.coordinates[0]
     const lat = player.lnglat.coordinates[1]
     const radius = 9;
-    const droneCount = player.droneCount
+    const droneCount = player.drone.droneCount
 
     const center = turf.point([lng, lat]);
 

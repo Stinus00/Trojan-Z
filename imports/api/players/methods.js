@@ -3,6 +3,7 @@ import {check} from 'meteor/check';
 import {PlayersCollection} from './collection';
 import {Roles} from 'meteor/roles'
 import {ROLES} from "../accounts/enums";
+import {DronesCollection} from "../drones/collection";
 
 const metersToRadian = (meters) => meters / 6378137;
 
@@ -59,10 +60,17 @@ Meteor.methods({
     async getNearbyPlayerPositions(ids) {
         check(ids, [String]);
         console.log("ids:", ids)
-        return PlayersCollection.find(
+
+        const players = await PlayersCollection.find(
             { _id: { $in: ids } },
             { fields: { _id: 1, lnglat: 1 } }
-        ).fetch();
+        ).fetch()
+        const drones = await DronesCollection.find().fetch();
+
+        return players.map(player => ({
+            ...player,
+            drone: drones.find(d => d.playerId === player._id) || null
+        }));
     },
     async getNearbyPlayersLargeArea(coordinates, radiusInMeters){
 
@@ -82,7 +90,15 @@ Meteor.methods({
             fields: { _id: 1, name: 1, lnglat: 1, team: 1, roundId: 1 }
         });
 
-        return await cursor.toArray();
+        const drones = await DronesCollection.find().fetch();
+        const players = await cursor.toArray();
+
+        console.log(drones)
+
+        return players.map(player => ({
+            ...player,
+            drone: drones.find(d => d.playerId === player._id) || null
+        }));
     },
 
     async updatePlayerLnglat([lng, lat]) {
@@ -143,29 +159,6 @@ Meteor.methods({
         );
     },
 
-    async healTarget(playerId, currentHealth, healing = 50, days = 0) {
-        let newHealth = currentHealth + healing
-        if(newHealth > 100)
-            newHealth = 100
-
-        let newDate
-        if(days > 0)
-            newDate = getDateHealing(newHealth, days)
-        else
-            newDate = getDateHealing(newHealth)
-
-        console.log(new Date())
-        console.log(newDate)
-
-        await PlayersCollection.updateAsync(
-            { _id: playerId },
-            {
-                $set: { endTimeDrones: newDate },
-                $inc : { healthDrones: healing }
-            }
-        )
-    },
-
     async setRoleAllPlayers() {
         const players = await PlayersCollection.find().fetch()
 
@@ -209,11 +202,4 @@ function convertToDate(date) {
     const year = date.getFullYear()
 
     return `${year}-${month}-${day}`
-}
-
-function getDateHealing(newHealth, days = 3) {
-    const increment = (days * newHealth) / 100
-
-    const date = new Date()
-    return new Date(date.getTime() + increment * 24 * 60 * 60 * 1000)
 }

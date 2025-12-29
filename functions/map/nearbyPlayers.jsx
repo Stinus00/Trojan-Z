@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react'
 import _ from "lodash";
 
-export function nearbyPlayers(userId, coordinates, detectionRadius, setPlayers, mapScannerRef, mapLoaded) {
+export function nearbyPlayers(userId, coordinates, detectionRadius, setPlayers, mapScannerRef, mapLoaded, timeout) {
     const regionalPlayersRef = useRef([]);
     const [once, setOnce] = useState(false);
 
@@ -87,7 +87,7 @@ export function nearbyPlayers(userId, coordinates, detectionRadius, setPlayers, 
 
         updatePlayers()
 
-        const interval = setInterval(updatePlayers, 10_000);
+        const interval = setInterval(updatePlayers, timeout);
         return () => clearInterval(interval);
     }, [detectionRadius, mapLoaded]);
 }

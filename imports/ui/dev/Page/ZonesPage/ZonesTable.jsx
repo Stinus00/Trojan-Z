@@ -8,11 +8,11 @@ const ZonesTable = ({zones, editZone, deleteZone, flyToZone, setOpenAddZoneModal
     const badgeColor = (zonetype) => {
         switch(zonetype) {
             case ZONETYPE.DISINFECTION:
-                return "badge-secondary"
+                return "badge-success"
             case ZONETYPE.DROPOFF:
-                return "badge-primary"
-            case ZONETYPE.RESUPPLY:
                 return "badge-warning"
+            case ZONETYPE.RESUPPLY:
+                return "badge-primary"
             default:
                 return "badge-neutral"
         }

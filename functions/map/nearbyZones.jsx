@@ -2,7 +2,7 @@ import React, {useEffect, useRef, useState} from 'react'
 import _ from "lodash";
 import getTotal from "../getTotal";
 
-export function nearbyZones(userId, coordinates, detectionRadius, setZones, mapScannerRef, mapLoaded) {
+export function nearbyZones(userId, coordinates, detectionRadius, setZones, mapScannerRef, mapLoaded, timeout) {
     // const regionalPlayersRef = useRef([]);
     //
     // const distance = (a, b) => {
