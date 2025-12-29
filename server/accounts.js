@@ -6,6 +6,7 @@ import {DronesCollection} from "../imports/api/drones/collection";
 console.log('onCreateUser hook loaded');
 
 const ADMIN_EMAIL = "DevUser@gmail.com"
+const FAKE_EMAILS = ["DevUser@gmail.com", "TestUser1@gmail.com", "TestUser2@gmail.com", "TestUser3@gmail.com"]
 
 Accounts.onCreateUser(async (options, user) => {
 
@@ -45,10 +46,15 @@ Accounts.onCreateUser(async (options, user) => {
     await Roles.addUsersToRolesAsync(playerId, ["user"]);
 
     if (user.emails && user.emails[0].address === ADMIN_EMAIL) {
-        // Assign the role after insert using defer (roles must be assigned after user is inserted)
         Meteor.defer(() => {
             Roles.addUsersToRolesAsync(user._id, ['admin']);
         });
+    }
+
+    if (user.emails && FAKE_EMAILS.includes(user.emails[0].address)) {
+        Meteor.defer(() => {
+            Roles.addUsersToRolesAsync(user._id, ['fake'])
+        })
     }
 
     return user;

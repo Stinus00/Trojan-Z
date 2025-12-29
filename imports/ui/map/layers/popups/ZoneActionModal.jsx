@@ -43,22 +43,24 @@ const ZoneActionModal = ({zoneFeatures, setClickedZone, setPointPopups}) => {
                 // + Todo: Restore a bit of health
 
                 // Adds drones to player
-                Meteor.call('addDrones', Meteor.userId(), 2, (err, res) => {
+                const droneCount = 2
+                Meteor.call('addDrones', Meteor.userId(), droneCount, (err, res) => {
                     if(err)
                         console.error(err)
                     else
                         console.log('drones added', res)
                 })
 
-                message += `2 Drones gained\n`
+                message += `${droneCount} Drones gained\n`
 
                 // Restores health to player
                 // Sets end date to a later date depending on health gained
-                Meteor.call('healTarget', Meteor.userId(), 20, (err, res) => {
+                const healing = 20
+                Meteor.call('healTarget', Meteor.userId(), healing, (err, res) => {
                     if(err)
                         console.error(err)
                 })
-                message += `Healed 50 health points\n`
+                message += `Healed ${healing} health points\n`
 
                 break;
             }
@@ -70,7 +72,8 @@ const ZoneActionModal = ({zoneFeatures, setClickedZone, setPointPopups}) => {
 
                 // Restores health to player
                 // Sets end date to a later date depending on health gained
-                Meteor.call('healTarget', Meteor.userId(), 50, (err, res) => {
+                const healing = 50
+                Meteor.call('healTarget', Meteor.userId(), healing, (err, res) => {
                     if(err)
                         console.error(err)
                     else
@@ -78,7 +81,7 @@ const ZoneActionModal = ({zoneFeatures, setClickedZone, setPointPopups}) => {
                         console.log('healing', res)
                     }
                 })
-                message += `Healed 50 health points\n`
+                message += `Healed ${healing} health points\n`
 
                 // Todo: Stop infection
                 // // Todo: Stop battle

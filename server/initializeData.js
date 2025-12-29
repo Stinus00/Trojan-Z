@@ -44,6 +44,7 @@ export async function initializeDatabase()
 
     await Roles.createRoleAsync("user", {unlessExists: true});
     await Roles.createRoleAsync("admin", {unlessExists: true});
+    await Roles.createRoleAsync("fake", {unlessExists: true});
 
     console.log('Roles Initialized');
 

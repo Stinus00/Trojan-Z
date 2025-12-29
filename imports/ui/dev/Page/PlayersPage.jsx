@@ -62,7 +62,18 @@ const PlayersPage = () => {
             editPlayerRoleModal.showModal()
         }
     }, [editPlayer]);
-    
+
+    const getRoleColor = (role) => {
+        switch (role) {
+            case 'admin' :
+                return 'badge-secondary'
+            case 'user' :
+                return 'badge-accent'
+            case 'fake' :
+                return 'badge-warning'
+        }
+    }
+
     return (
         <>
             <div className="overflow-x-auto rounded-box border border-base-content/30 bg-base-100 h-105">
@@ -92,7 +103,7 @@ const PlayersPage = () => {
                                     }
                                 </td>
                                 <td>{player.roles.map((role) => (
-                                    <div className={`badge mr-1 badge-soft badge-outline ${role === 'admin' ? 'badge-secondary' : 'badge-accent'}`}>{role}</div>
+                                    <div className={`badge mr-1 badge-soft badge-outline ${getRoleColor(role)}`}>{role}</div>
                                 ))}</td>
                                 <th>
                                     {editButton({onClick: () => editPlayerRoles(player), tooltip: 'Edit Roles'})}
