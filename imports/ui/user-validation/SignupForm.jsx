@@ -72,10 +72,10 @@ export const SignupForm = () => {
                             const storeUser = {
                                 username: result.username,
                                 team: result.team,
+                                droneCount: result.drone.droneCount
                             }
 
                             localStorage.setItem('userInfo', JSON.stringify(storeUser));
-                            localStorage.setItem('next-round', JSON.stringify(result.nextRoundId !== null && result.nextRoundId !== undefined))
 
                             console.log("You logged in successfully")
 

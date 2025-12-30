@@ -1,5 +1,6 @@
-import { Meteor } from 'meteor/meteor';
-import { BattlesCollection } from './collection';
+import {Meteor} from 'meteor/meteor';
+import {check} from 'meteor/check';
+import {BattlesCollection} from './collection';
 import {BattlesSchema} from "./schema";
 import {PlayersCollection} from "../players/collection";
 import {BATTLESTATUS} from "./enums";
@@ -7,11 +8,14 @@ import {TEAMS} from "../players/enums";
 
 const battleTimeouts = new Map();
 
-function createTimeout(battleId, delay) {
+function createTimeout(battleId, delay, challengerId) {
     const timeoutId = Meteor.setTimeout(async () => {
         const battle = await BattlesCollection.findOneAsync(battleId);
         if (battle) {
-            await BattlesCollection.updateAsync(battleId, {$set: {status: BATTLESTATUS.FORFEIT}});
+            let t = new Date();
+            t.setSeconds(t.getSeconds() + delay);
+
+            await BattlesCollection.updateAsync(battleId, { $set: { status: BATTLESTATUS.FORFEIT, winner: challengerId, endTime: t }});
             console.log(`Battle ${battleId} expired automatically.`);
         }
         battleTimeouts.delete(battleId);
@@ -34,13 +38,12 @@ function clearTimeout(battle, battleId) {
     }
 }
 
-async function insertBattle({roundId, battlerId, targetId, startTime, status = BATTLESTATUS.PENDING }) {
-    BattlesSchema.validate({roundId, battlerId, targetId, status, startTime,
+async function insertBattle({challengerId, targetId, startTime, status = BATTLESTATUS.PENDING }) {
+    BattlesSchema.validate({challengerId, targetId, status, startTime,
         createdAt: new Date(), lastEditedAt: new Date()})
 
     return await BattlesCollection.insertAsync({
-        roundId,
-        battlerId,
+        challengerId,
         targetId,
         status,
         startTime,
@@ -50,16 +53,46 @@ async function insertBattle({roundId, battlerId, targetId, startTime, status = B
 }
 
 Meteor.methods({
-    async getBattles() {
+    async getBattles(page = 1, limit = 10) {
 
-        const battles = await BattlesCollection.find({}, {sort: {createdAt: -1}}).fetch()
+        check(page, Number);
+        check(limit, Number);
 
-        console.log('All Challenges', battles);
+        const skip = (page - 1) * limit;
 
-        return await battles;
+        console.log(skip)
+
+        const battlesPromise = await BattlesCollection
+            .find({ },
+                {
+                    skip,
+                    limit,
+                    sort: { createdAt: -1 }
+                })
+            .fetch()
+
+        for (const battleKey in battlesPromise) {
+            const battle = battlesPromise[battleKey]
+
+            const challengerInfo = await PlayersCollection
+                .findOneAsync({ _id: battle.challengerId })
+            const targetInfo = await PlayersCollection
+                .findOneAsync({ _id: battle.targetId })
+
+            battlesPromise[battleKey] = {...battle, challengerInfo, targetInfo}
+        }
+
+        const total = await BattlesCollection.find().countAsync();
+
+        console.log('All Challenges', battlesPromise);
+        console.log('Total Challenges', total);
+
+        const battles = await battlesPromise;
+
+        return {battles, total};
     },
 
-    async battlePlayer({roundId, targetId, startTimeModifierSeconds = 300 /* 5 Seconds */, itemModifier = null}) {
+    async battlePlayer({targetId, startTimeModifierSeconds = 15 /* 5 Seconds */, itemModifier = null}) {
         if (!this.userId) {
             throw new Meteor.Error('not-authorized', 'You must be logged in to send battles.');
         }
@@ -70,14 +103,14 @@ Meteor.methods({
         let time = startTime.getTime() + startTimeModifier
         startTime.setTime(time)
 
-        const battlerId = this.userId;
+        const challengerId = this.userId;
 
-        if (battlerId === targetId) {
+        if (challengerId === targetId) {
             throw new Meteor.Error('invalid-battle', 'You cannot battle yourself.');
         }
 
         const existing = await BattlesCollection.findOneAsync({
-            battlerId: battlerId,
+            challengerId: challengerId,
             targetId: targetId,
             status: {$in: [BATTLESTATUS.PENDING,BATTLESTATUS.ONGOING]},
         });
@@ -88,11 +121,11 @@ Meteor.methods({
             throw new Meteor.Error('already-battled', 'Player already in a battle');
         }
 
-        const battleId = await insertBattle({ battlerId, targetId, roundId, startTime });
+        const battleId = await insertBattle({ challengerId, targetId, startTime });
 
         const delay = startTime.getTime() - new Date().getTime()
 
-        createTimeout(battleId, delay)
+        createTimeout(battleId, delay, challengerId)
 
         return battleId
     },

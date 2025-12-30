@@ -1,22 +1,91 @@
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useState, useMemo} from "react";
+import { Meteor } from 'meteor/meteor'
+import { useTracker } from 'meteor/react-meteor-data';
 import TableNav from "./TableNav";
-import {BATTLESTATUS, BATTLESTATUSCOLOR} from "../../../api/battles/enums";
-import {ROLECOLORS, ROLES} from "../../../api/accounts/enums";
+import _ from 'lodash';
+import {BattlesCollection} from "../../../api/battles/collection";
+import {PlayersCollection} from "../../../api/players/collection";
 
 const BattlesPage = () => {
     const [page, setPage] = useState(1)
     const [totalPages, setTotalPages] = useState(0)
     const [amountPerPage, setAmountPerPage] = useState(5)
 
-    useEffect(() => {
-        console.log('changed page')
-    }, [page, amountPerPage]);
+    const { battles, players, isLoading } = useTracker(() => {
+        const handle = Meteor.subscribe('battles.all', page, amountPerPage);
+
+        const battlesArray = BattlesCollection.find({},
+            { sort: { createdAt: -1 } }
+        ).fetch();
+
+        const playerIds = [];
+
+        battlesArray.forEach(battle => {
+            if (battle.challengerId) playerIds.push(battle.challengerId);
+            if (battle.targetId) playerIds.push(battle.targetId);
+        });
+
+        const uniquePlayerIds = _.uniq(playerIds);
+
+        console.log('Unique', uniquePlayerIds)
+
+        const players = PlayersCollection.find(
+            { _id: { $in: uniquePlayerIds } }
+        ).fetch();
+
+        console.log(players)
+
+        return {
+            isLoading: !handle.ready(),
+            battles: battlesArray,
+            players
+        };
+    }, [amountPerPage, page]);
+    const playersById = useMemo(() => {
+        const map = {};
+        players.forEach(u => {
+            map[u._id] = u;
+        });
+        return map;
+    }, [players]);
+
+    const battlesWithUsers = useMemo(() => {
+        return battles.map(battle => ({
+            ...battle,
+            challenger: playersById[battle.challengerId],
+            target: playersById[battle.targetId]
+        }));
+    }, [battles, playersById]);
+
+    console.log(players)
+    console.log(battlesWithUsers)
 
     function changePage(number) {
         setPage(number)
     }
     function changeAmount(number) {
         setAmountPerPage(number)
+    }
+
+    const getStatusColor = (status) => {
+        switch (status) {
+            case 'pending' :
+                return 'badge-warning'
+            case 'forfeit' :
+                return 'badge-error'
+            case 'ended' :
+                return 'badge-success'
+        }
+    }
+    const getWinner = (winner) => {
+        if(winner)
+            return winner
+        return "None"
+    }
+    const getEnd = (endTime) => {
+        if(endTime)
+            return convertDateToString(endTime)
+        return "None"
     }
 
     return (
@@ -35,45 +104,24 @@ const BattlesPage = () => {
                     </tr>
                     </thead>
                     <tbody>
-                    {/* row 1 */}
-                    <tr className="hover:bg-base-300">
-                        <th>1</th>
-                        <td>DevUser</td>
-                        <td>TestUser1</td>
-                        <td>
-                            <div className={`badge badge-outline badge-soft ${BATTLESTATUSCOLOR.ENDED}`}>
-                                {BATTLESTATUS.ENDED}
-                            </div>
-                        </td>
-                        <td>TestUser1</td>
-                        <td>12:00 - 13:00</td>
-                    </tr>
-                    {/* row 2 */}
-                    <tr className="hover:bg-base-300">
-                        <th>1</th>
-                        <td>DevUser</td>
-                        <td>TestUser2</td>
-                        <td>
-                            <div className={`badge badge-outline badge-soft ${BATTLESTATUSCOLOR.PENDING}`}>
-                                {BATTLESTATUS.PENDING}
-                            </div>
-                        </td>
-                        <td>undefined</td>
-                        <td>11:49 - NaN</td>
-                    </tr>
-                    {/* row 3 */}
-                    <tr className="hover:bg-base-300">
-                        <th>1</th>
-                        <td>DevUser</td>
-                        <td>TestUser3</td>
-                        <td>
-                            <div className={`badge badge-outline badge-soft ${BATTLESTATUSCOLOR.FORFEIT}`}>
-                                {BATTLESTATUS.FORFEIT}
-                            </div>
-                        </td>
-                        <td>DevUser</td>
-                        <td>11:49 - 12:03</td>
-                    </tr>
+
+                    {battles !== [] && battles.map((battle) => (
+                            <tr className="hover:bg-base-300" key={battle._id}>
+                                <th>{battle._id}</th>
+                                <td>{battlesWithUsers.challenger.username}</td>
+                                <td>{battlesWithUsers.target.username}</td>
+                                <td>
+                                    <div className={`badge badge-outline badge-soft ${getStatusColor(battle.status)}`}>
+                                        {battle.status}
+                                    </div>
+                                </td>
+                                <td>{getWinner(battle.winner)}</td>
+                                <td>
+                                    {convertDateToString(battle.startTime)} - {getEnd(battle.endTime)}
+                                </td>
+                            </tr>
+                        )
+                    )}
                     </tbody>
                 </table>
             </div>
@@ -85,3 +133,7 @@ const BattlesPage = () => {
 }
 
 export default BattlesPage
+
+function convertDateToString(date) {
+    return date.toLocaleString()
+}

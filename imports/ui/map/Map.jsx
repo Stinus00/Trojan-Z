@@ -19,6 +19,8 @@ import checkBeforProceedMap from "../../../functions/map/checkBeforeProcceedMap"
 import ZoneActionModal from "./layers/popups/ZoneActionModal";
 import PoinstPopup from "./layers/popups/PointsPopup";
 import DronesTimer from "./DronesTimer";
+import PlayerActionModal from "./layers/popups/BattleActionModal";
+import LogoutButton from "./LogoutButton";
 
 export const MapboxMap = () => {
     mapboxgl.accessToken = Meteor.settings.public.mapbox_key;
@@ -35,6 +37,7 @@ export const MapboxMap = () => {
     const detectionRadius = 100;
 
     const [clickedZone, setClickedZone] = useState(null)
+    const [clickedPlayer, setClickedPlayer] = useState(null)
     const [mapLoaded, setMapLoaded] = useState(false);
 
     const [players, setPlayers] = useState(null)
@@ -46,6 +49,7 @@ export const MapboxMap = () => {
 
     let navigate = useNavigate();
 
+    // Tracker Autorun
     Tracker.autorun(() => {
         const userId = Meteor.userId();
         if (!userId) {
@@ -85,7 +89,18 @@ export const MapboxMap = () => {
     nearbyPlayers(userId, coordinates, detectionRadius, setPlayers, mapScannerRef, mapLoaded, timeout)
     nearbyZones(userId, coordinates, detectionRadius, setZones, mapScannerRef, mapLoaded, timeout)
 
-    function initializeMap() {
+    function hideControl() {
+        const control = document.getElementsByClassName('mapboxgl-ctrl-top-right')[0]
+        if(control)
+            control.style.display = 'none';
+    }
+
+    useEffect(() => {
+
+        if(!start || !checkBeforProceedMap(mapContainerRef, mapRef))
+            return;
+
+        // Init Map
         console.log("✅ Initializing map...");
 
         mapRef.current = new mapboxgl.Map({
@@ -136,16 +151,10 @@ export const MapboxMap = () => {
         mapRef.current.resize();
 
         console.log("Mapref Resize");
-    }
-
-    useEffect(() => {
-
-        if(!start || !checkBeforProceedMap(mapContainerRef, mapRef))
-            return;
-
-        initializeMap()
 
         start = false;
+
+        hideControl()
 
         return () => {
             mapRef.current = null
@@ -171,6 +180,13 @@ export const MapboxMap = () => {
             zoneActionModal.showModal()
         }
     }, [clickedZone]);
+    useEffect(() => {
+        if(clickedPlayer)
+        {
+            const playerActionModal = document.getElementById('player_action_modal');
+            playerActionModal.showModal()
+        }
+    }, [clickedPlayer]);
 
     window.addEventListener("deviceorientationabsolute", e => {
         if (e.alpha != null) {
@@ -178,33 +194,6 @@ export const MapboxMap = () => {
             setPlayerHeading(heading);
         }
     });
-
-    const playersMock = [
-        {
-            _id: 20,
-            username: 'Do the Tutorial 1',
-            email: 'https://react-tutorial.meteor.com/simple-todos/01-creating-app.html',
-            lnglat:
-                {
-                    type : "Point",
-                    coordinates : [5.705175124577457, 51.25469939424306 ]
-                },
-            radius : '50',
-            team : TEAMS.ZOMBIE
-        },
-        {
-            _id: 40,
-            username: 'Do the Tutorial 2',
-            email: 'https://react-tutorial.meteor.com/simple-todos/01-creating-app.html',
-            lnglat:
-                {
-                    type : "Point",
-                    coordinates : [5.704175124577457, 51.25469939424306 ]
-                },
-            radius : '50',
-            team : TEAMS.SURVIVOR
-        }
-    ]
 
     return (
         <>
@@ -224,11 +213,14 @@ export const MapboxMap = () => {
 
             {mapLoaded && <MapCircleScanner ref={mapScannerRef} mapRef={mapRef} coordinates={coordinates} detectionRadius={detectionRadius}/>}
             {mapLoaded && <MapZonesLayer zones={zones} mapRef={mapRef} coordinates={coordinates}/>}
-            {mapLoaded && <MapPlayersLayer players={players} mapRef={mapRef} setClickedZone={setClickedZone}/>}
+            {mapLoaded && <MapPlayersLayer players={players} mapRef={mapRef} setClickedZone={setClickedZone} setClickedPlayer={setClickedPlayer}/>}
 
             {mapLoaded && <ZoneActionModal zoneFeatures={clickedZone} setClickedZone={setClickedZone} setPointPopups={setPointPopups}/>}
+            {mapLoaded && <PlayerActionModal playerFeatures={clickedPlayer} setClickedPlayer={setClickedPlayer}/>}
             <PoinstPopup pointPopups={pointPopups}/>
+
             <DronesTimer/>
+            <LogoutButton/>
         </>
     )
 }

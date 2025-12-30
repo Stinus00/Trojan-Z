@@ -44,12 +44,12 @@ export const LoginForm = () => {
                         const storeUser = {
                             username: result.username,
                             team: result.team,
+                            droneCount: result.drone.droneCount
                         }
 
                         console.log('login result', result)
 
                         localStorage.setItem('userInfo', JSON.stringify(storeUser));
-                        localStorage.setItem('next-round', JSON.stringify(result.nextRoundId !== null && result.nextRoundId !== undefined))
                     }
                 })
 

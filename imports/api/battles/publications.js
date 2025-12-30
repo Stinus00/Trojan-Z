@@ -1,34 +1,51 @@
 import { Meteor } from 'meteor/meteor';
+import { check } from 'meteor/check'
+import _ from 'lodash';
 import {BattlesCollection} from './collection';
 import {BattlesSchema} from "./schema";
+import {PlayersCollection} from "../players/collection";
 
 BattlesCollection.schema = BattlesSchema;
 
-Meteor.publish('battlesRound', function (roundId) {
-    if(!this.userId) return this.ready();
-    return BattlesCollection.find({roundId: roundId})
-});
+Meteor.publish('battles.all', function (page = 1, limit = 5) {
 
-Meteor.publish('myBattles', function () {
-    if (!this.userId) return this.ready();
-    return BattlesCollection.find({
-        $or: [
-            { challengerId: this.userId },
-            { targetPlayerId: this.userId }
-        ]
+    check(page, Number);
+    check(limit, Number);
+
+    console.log(page)
+    console.log(limit)
+
+    let skip = (page - 1) * limit;
+    if(skip < 0)
+        skip = 0
+
+    console.log(skip)
+
+    const battlesCursor = BattlesCollection.find({}, {
+        sort: { createdAt: -1 },
+        limit,
+        skip,
+    })
+
+    const playerIds = [];
+
+    battlesCursor.forEach(battle => {
+        if (battle.challengerId) playerIds.push(battle.challengerId);
+        if (battle.targetId) playerIds.push(battle.targetId);
     });
-});
 
-Meteor.publish('currentBattles', function () {
-    if (!this.userId) return this.ready();
+    const uniquePlayerIds = _.uniq(playerIds);
+    console.log('Unique', uniquePlayerIds); // Works
 
-    return BattlesCollection.find({
-        $or: [
-            {challengerId: this.userId},
-            {targetId: this.userId}
-        ],
-        status: {$nin: [BattleStatus.FINISHED]}
-    },
-        { sort: { createdAt: -1 } }
+    const playerCursors = PlayersCollection.find(
+        { _id: { $in: uniquePlayerIds } },
+        {
+            fields: {
+                username: 1,
+                email: 1,
+                team: 1
+            }
+        }
     );
+    return [battlesCursor, playerCursors];
 });

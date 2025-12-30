@@ -48,13 +48,18 @@ Meteor.methods({
     },
     async getPlayerById(playerId = this.userId) {
 
-        const existing = await PlayersCollection.findOneAsync({
+        const player = await PlayersCollection.findOneAsync({
             _id: playerId
         })
+        const playerDrone = await  DronesCollection.findOneAsync({
+            playerId
+        })
 
-        console.log(existing);
+        const combined = { ...player, drone: playerDrone }
 
-        return await existing;
+        console.log(combined);
+
+        return combined;
     },
 
     async getNearbyPlayerPositions(ids) {

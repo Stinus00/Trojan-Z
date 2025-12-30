@@ -28,19 +28,20 @@ Meteor.methods({
 
     async healTarget(playerId, healing = 50, days = 0) {
 
-        const player = await DronesCollection.findOneAsync(
+        const drone = await DronesCollection.findOneAsync(
             { playerId },
             {
                 fields: { healthDrones: 1}
             })
 
-        const currentHealth = player.healthDrones
+        const currentHealth = drone.healthDrones
 
         let newHealth = currentHealth + healing
+        let newHealing = healing
         if(newHealth > 100)
         {
             newHealth = 100
-            healing = 100-currentHealth
+            newHealing = 100-currentHealth
         }
 
         let newDate
@@ -61,8 +62,8 @@ Meteor.methods({
                     startTimeDrones: new Date(),
                 },
                 $inc: {
-                    healthDrones: healing,
-                    startHealthDrones: healing
+                    healthDrones: newHealing,
+                    startHealthDrones: newHealing
                 }
             }
         )

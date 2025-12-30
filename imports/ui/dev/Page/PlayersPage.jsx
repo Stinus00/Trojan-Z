@@ -102,8 +102,8 @@ const PlayersPage = () => {
                                         <div className="badge badge-soft badge-outline badge-success">Zombie</div>
                                     }
                                 </td>
-                                <td>{player.roles.map((role) => (
-                                    <div className={`badge mr-1 badge-soft badge-outline ${getRoleColor(role)}`}>{role}</div>
+                                <td>{player.roles.map((role, idx) => (
+                                    <div key={idx} className={`badge mr-1 badge-soft badge-outline ${getRoleColor(role)}`}>{role}</div>
                                 ))}</td>
                                 <th>
                                     {editButton({onClick: () => editPlayerRoles(player), tooltip: 'Edit Roles'})}

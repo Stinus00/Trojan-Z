@@ -4,7 +4,7 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import {TEAMS, TEAMCOLORS} from "../../../api/battles/enums";
 // import '/imports/styling/PopupStyle.css'
 
-function MapPlayersLayer({mapRef, players, setClickedZone}) {
+function MapPlayersLayer({mapRef, players, setClickedZone, setClickedPlayer}) {
   const [isPlayersLoaded, setPlayersLoaded] = useState(false);
 
   const popupLockedRef = useRef(null);
@@ -23,6 +23,7 @@ function MapPlayersLayer({mapRef, players, setClickedZone}) {
         username: player.username,
         team: player.team,
         radius: player.radius,
+        player
       }
     }))
   });
@@ -102,11 +103,24 @@ function MapPlayersLayer({mapRef, players, setClickedZone}) {
       id: "survivor-drones",
       type: "circle",
       source: "drones",
+      filter: ['==', ['get', 'team'], TEAMS.SURVIVOR],
       paint: {
         'circle-color': TEAMCOLORS.SURVIVOR,
         'circle-radius': 3,
         'circle-stroke-width': 2,
         'circle-stroke-color': '#fff'
+      }
+    });
+
+    map.addLayer({
+      id: 'zombie-drones',
+      type: 'symbol',
+      source: 'drones',
+      filter: ['==', ['get', 'team'], TEAMS.ZOMBIE],
+      layout: {
+        "icon-image": "triangle-marker",
+        'icon-size': 0.15,
+        'icon-allow-overlap': true
       }
     });
 
@@ -175,7 +189,7 @@ function MapPlayersLayer({mapRef, players, setClickedZone}) {
         case 'disinfection':
         case 'resupply':
         case 'drop-off':
-          openModal(feature.properties.zone, feature.state.active)
+          openZoneModal(feature.properties.zone, feature.state.active)
           console.log(feature.id)
           map.setFeatureState(
                 {source: 'zones', id: feature.id},
@@ -184,7 +198,7 @@ function MapPlayersLayer({mapRef, players, setClickedZone}) {
 
         case 'zombies':
         case 'survivors':
-          alert('test')
+          openPlayerModal(feature.properties.player)
           break;
       }
 
@@ -206,10 +220,15 @@ function MapPlayersLayer({mapRef, players, setClickedZone}) {
     map.moveLayer('survivors')
     map.moveLayer('zombies')
     map.moveLayer('survivor-drones')
+    map.moveLayer('zombie-drones')
   }
 
-  const openModal = (zone, inRange) => {
+  const openZoneModal = (zone, inRange) => {
     setClickedZone({zone, inRange})
+  }
+
+  const openPlayerModal = (player) => {
+    setClickedPlayer({player})
   }
 
   useEffect(() => {
@@ -303,7 +322,8 @@ function generateAllPlayerDrones(players) {
       );
 
       drone.properties = {
-        playerId: player._id
+        playerId: player._id,
+        team: player.team
       };
 
       features.push(drone);
