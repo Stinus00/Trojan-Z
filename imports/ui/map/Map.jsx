@@ -18,9 +18,10 @@ import {nearbyZones} from "../../../functions/map/nearbyZones";
 import checkBeforProceedMap from "../../../functions/map/checkBeforeProcceedMap";
 import ZoneActionModal from "./layers/popups/ZoneActionModal";
 import PoinstPopup from "./layers/popups/PointsPopup";
-import DronesTimer from "./DronesTimer";
+import DronesTimer from "./ui/DronesTimer";
 import PlayerActionModal from "./layers/popups/BattleActionModal";
-import LogoutButton from "./LogoutButton";
+import LogoutButton from "./ui/LogoutButton";
+import {BattleTimer} from "./ui/BattleTimer";
 
 export const MapboxMap = () => {
     mapboxgl.accessToken = Meteor.settings.public.mapbox_key;
@@ -221,6 +222,8 @@ export const MapboxMap = () => {
 
             <DronesTimer/>
             <LogoutButton/>
+
+            <BattleTimer/>
         </>
     )
 }

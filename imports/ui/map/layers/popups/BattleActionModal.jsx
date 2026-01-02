@@ -17,24 +17,30 @@ const PlayerActionModal = ({playerFeatures, setClickedPlayer}) => {
                 break;
             }
             case 'infect': {
-                if(playerJSON.drone.droneCount >= userInfo.droneCount){
+                if(playerJSON.drone.droneCount >= userInfo.droneCount && !playerJSON.drone.dronesDisabled){
                     if(confirm("Are you sure?\nThis player has more drones then you.")) {
-                        alert("Exploded someones basement")
-
-                        Meteor.call("battlePlayer", {targetId: playerJSON._id}, (err, res) => {
-                            if(err)
-                                console.error(err)
-                            else
-                                console.log(res)
-                        })
+                        battlePlayer()
                     }
+                    else
+                        alert('Infection Cancelled')
+                    close()
                     break;
                 } else {
-                    alert(userInfo.droneCount)
+                    alert('Infection sent')
+                    battlePlayer()
+                    close()
                     break;
                 }
             }
         }
+    }
+    const battlePlayer = () => {
+        Meteor.call("battlePlayer", {targetId: playerJSON._id, challengerDrones: 5, targetDrones: 5}, (err, res) => {
+            if(err)
+                console.error(err)
+            else
+                console.log(res)
+        })
     }
 
     const getPlayerColor = () => {

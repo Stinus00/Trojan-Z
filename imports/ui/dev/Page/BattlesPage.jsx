@@ -64,7 +64,8 @@ const BattlesPage = () => {
         return battles.map(battle => ({
             ...battle,
             challenger: playersById[battle.challengerId],
-            target: playersById[battle.targetId]
+            target: playersById[battle.targetId],
+            winnerFull: playersById[battle.winner]
         }));
     }, [battles, playersById]);
 
@@ -84,13 +85,15 @@ const BattlesPage = () => {
                 return 'badge-warning'
             case 'forfeit' :
                 return 'badge-error'
+            case 'ongoing' :
+                return 'badge-accent'
             case 'ended' :
-                return 'badge-success'
+                return 'badge-secondary'
         }
     }
     const getWinner = (winner) => {
         if(winner)
-            return winner
+            return winner.username
         return "None"
     }
     const getEnd = (endTime) => {
@@ -126,7 +129,7 @@ const BattlesPage = () => {
                                         {battle.status}
                                     </div>
                                 </td>
-                                <td>{getWinner(battle.winner)}</td>
+                                <td>{getWinner(battle.winnerFull)}</td>
                                 <td>
                                     {convertDateToString(battle.startTime)} - {getEnd(battle.endTime)}
                                 </td>

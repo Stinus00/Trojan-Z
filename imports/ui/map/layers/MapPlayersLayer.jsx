@@ -309,6 +309,10 @@ function generateAllPlayerDrones(players) {
     const lat = player.lnglat.coordinates[1]
     const radius = 9;
     const droneCount = player.drone.droneCount
+    const disabled = player.drone.dronesDisabled
+
+    if(disabled)
+      return;
 
     const center = turf.point([lng, lat]);
 
