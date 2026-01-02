@@ -1,6 +1,7 @@
 import React, {useEffect, useState, useMemo} from "react";
 import { Meteor } from 'meteor/meteor'
 import { useTracker } from 'meteor/react-meteor-data';
+import getTotal from "../../../../functions/getTotal";
 import TableNav from "./TableNav";
 import _ from 'lodash';
 import {BattlesCollection} from "../../../api/battles/collection";
@@ -38,9 +39,19 @@ const BattlesPage = () => {
         return {
             isLoading: !handle.ready(),
             battles: battlesArray,
-            players
+            players,
         };
     }, [amountPerPage, page]);
+
+    useEffect(() => {
+        Meteor.call('getTotalBattles', (err, res) => {
+            if(err)
+                console.error(err)
+            else
+                setTotalPages(getTotal(res, amountPerPage))
+        })
+    }, [amountPerPage, page]);
+
     const playersById = useMemo(() => {
         const map = {};
         players.forEach(u => {
@@ -58,7 +69,7 @@ const BattlesPage = () => {
     }, [battles, playersById]);
 
     console.log(players)
-    console.log(battlesWithUsers)
+    console.log('battlesWUsers', battlesWithUsers)
 
     function changePage(number) {
         setPage(number)
@@ -105,11 +116,11 @@ const BattlesPage = () => {
                     </thead>
                     <tbody>
 
-                    {battles !== [] && battles.map((battle) => (
+                    {battlesWithUsers !== [] && battlesWithUsers.map((battle) => (
                             <tr className="hover:bg-base-300" key={battle._id}>
                                 <th>{battle._id}</th>
-                                <td>{battlesWithUsers.challenger.username}</td>
-                                <td>{battlesWithUsers.target.username}</td>
+                                <td>{battle.challenger.username}</td>
+                                <td>{battle.target.username}</td>
                                 <td>
                                     <div className={`badge badge-outline badge-soft ${getStatusColor(battle.status)}`}>
                                         {battle.status}

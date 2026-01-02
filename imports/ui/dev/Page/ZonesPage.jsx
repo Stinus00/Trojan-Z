@@ -5,8 +5,6 @@ import EditZoneModal from "./ZonesPage/Modal/EditZoneModal";
 import getTotal from "../../../../functions/getTotal";
 import ZonesTable from "./ZonesPage/ZonesTable";
 import ZonesShowcase from "./ZonesPage/ZonesShowcase";
-import MapZone from "./ZonesPage/Modal/MapZone";
-import {MapboxMap} from "../../map/Map";
 import UploadGeoJSONModal from "./ZonesPage/Modal/UploadGeoJSONModal";
 import TableNav from "./TableNav";
 
@@ -24,17 +22,21 @@ const ZonesPage = ({resize}) => {
     const [page, setPage] = useState(1)
     const [totalPages, setTotalPages] = useState(0)
     const [amountPerPage, setAmountPerPage] = useState(5)
+    const [sort, setSort] = useState({
+        field: null,
+        dir: 1
+    });
 
     useEffect(() => {
         getZones()
-    }, [page, amountPerPage]);
+    }, [page, amountPerPage, sort]);
 
     const changePage = (pageNumber) => {
         setPage(pageNumber)
     }
 
     function getZones() {
-        Meteor.call('getZones', page, amountPerPage, (error, result) => {
+        Meteor.call('getZones', page, amountPerPage, sort, (error, result) => {
             if(result) {
                 console.log('Zones Found:', result);
                 setZones(result.zones)
@@ -70,6 +72,7 @@ const ZonesPage = ({resize}) => {
 
                 <ZonesTable zones={zones} flyToZone={flyToZone}
                             editZone={editZone} deleteZone={deleteZone}
+                            sort={sort} setSort={setSort}
                             setOpenAddZoneModal={setOpenAddZoneModal}
                             setHoveredZone={setHoveredZone}
                 />

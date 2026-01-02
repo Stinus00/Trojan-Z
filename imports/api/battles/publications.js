@@ -7,7 +7,7 @@ import {PlayersCollection} from "../players/collection";
 
 BattlesCollection.schema = BattlesSchema;
 
-Meteor.publish('battles.all', function (page = 1, limit = 5) {
+Meteor.publish('battles.all', async function (page = 1, limit = 5) {
 
     check(page, Number);
     check(limit, Number);
@@ -16,29 +16,29 @@ Meteor.publish('battles.all', function (page = 1, limit = 5) {
     console.log(limit)
 
     let skip = (page - 1) * limit;
-    if(skip < 0)
+    if (skip < 0)
         skip = 0
 
-    console.log(skip)
+    console.log('skip battles.all', skip)
 
     const battlesCursor = BattlesCollection.find({}, {
-        sort: { createdAt: -1 },
+        sort: {createdAt: -1},
         limit,
         skip,
     })
 
     const playerIds = [];
 
-    battlesCursor.forEach(battle => {
+    for await (const battle of battlesCursor) {
         if (battle.challengerId) playerIds.push(battle.challengerId);
         if (battle.targetId) playerIds.push(battle.targetId);
-    });
+    }
 
     const uniquePlayerIds = _.uniq(playerIds);
-    console.log('Unique', uniquePlayerIds); // Works
+    console.log('Unique', uniquePlayerIds);
 
     const playerCursors = PlayersCollection.find(
-        { _id: { $in: uniquePlayerIds } },
+        {_id: {$in: uniquePlayerIds}},
         {
             fields: {
                 username: 1,

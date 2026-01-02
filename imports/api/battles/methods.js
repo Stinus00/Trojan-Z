@@ -91,6 +91,9 @@ Meteor.methods({
 
         return {battles, total};
     },
+    async getTotalBattles() {
+        return await BattlesCollection.find().countAsync()
+    },
 
     async battlePlayer({targetId, startTimeModifierSeconds = 15 /* 5 Seconds */, itemModifier = null}) {
         if (!this.userId) {

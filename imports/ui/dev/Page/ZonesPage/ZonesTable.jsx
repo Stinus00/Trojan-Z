@@ -2,9 +2,7 @@ import {deleteButton, editButton} from "../../buttons/actionButtons";
 import React, {useState} from "react";
 import {ZONETYPE} from "../../../../api/zones/enums";
 
-const ZonesTable = ({zones, editZone, deleteZone, flyToZone, setOpenAddZoneModal, setHoveredZone}) => {
-    const [filter, setFilter] = useState('location-down')
-
+const ZonesTable = ({zones, editZone, deleteZone, flyToZone, sort, setSort, setOpenAddZoneModal, setHoveredZone}) => {
     const badgeColor = (zonetype) => {
         switch(zonetype) {
             case ZONETYPE.DISINFECTION:
@@ -19,11 +17,10 @@ const ZonesTable = ({zones, editZone, deleteZone, flyToZone, setOpenAddZoneModal
     }
 
     function onFilter(name) {
-        if(filter === name + '-down') {
-            setFilter(name + '-up')
-        } else {
-            setFilter(name + '-down')
-        }
+        if(sort.field === name && sort.dir === 1)
+            setSort({ field: name, dir: -1 })
+        else
+            setSort({ field: name, dir: 1 })
     }
 
     return (
@@ -33,42 +30,38 @@ const ZonesTable = ({zones, editZone, deleteZone, flyToZone, setOpenAddZoneModal
                 <thead>
                 <tr>
                     <th className="whitespace-nowrap sticky left-0 bg-base-100">
-                        <button className="btn btn-ghost" id={'id'} name={'id'} onClick={() => onFilter('id')}>
-                            {(filter === 'id-down' && downArrowSVG || filter === 'id-up' && upArrowSVG) && filterSVG}
-                            {filter === 'id-down' && downArrowSVG}
-                            {filter === 'id-up' && upArrowSVG}
+                        <button className="btn btn-ghost" id={'name'} name={'name'}
+                                onClick={() => onFilter('name')}>
+                            {sort.field === 'name' && filterSVG}
+                            {(sort.field === 'name' && sort.dir === 1) && downArrowSVG}
+                            {(sort.field === 'name' && sort.dir === -1) && upArrowSVG}
                             Name
                         </button>
                     </th>
                     <th>
                         <button className="btn btn-ghost" id={'type'} name={'type'}
                                 onClick={() => onFilter('type')}>
-                            {(filter === 'type-down' || filter === 'type-up') && filterSVG}
-                            {filter === 'type-down' && downArrowSVG}
-                            {filter === 'type-up' && upArrowSVG}
+                            {sort.field === 'type' && filterSVG}
+                            {(sort.field === 'type' && sort.dir === 1) && downArrowSVG}
+                            {(sort.field === 'type' && sort.dir === -1) && upArrowSVG}
                             Type
                         </button>
                     </th>
                     <th>
-                        <button className="btn btn-ghost" name={'name'} onClick={() => onFilter('name')}>
-                            {(filter === 'name-down' || filter === 'name-up') && filterSVG}
-                            {filter === 'name-down' && downArrowSVG}
-                            {filter === 'name-up' && upArrowSVG}
+                        <button className="btn btn-ghost" name={'id'}
+                                onClick={() => onFilter('_id')}>
+                            {sort.field === '_id' && filterSVG}
+                            {(sort.field === '_id' && sort.dir === 1) && downArrowSVG}
+                            {(sort.field === '_id' && sort.dir === -1) && upArrowSVG}
                             ID
-                        </button>
-                    </th>
-                    <th>
-                        <button className="btn btn-ghost" name={'location'} onClick={() => onFilter('location')}>
-                            {(filter === 'location-down' || filter === 'location-up') && filterSVG}
-                            {filter === 'location-down' && downArrowSVG}
-                            {filter === 'location-up' && upArrowSVG}
-                            Location
                         </button>
                     </th>
                     <th>
                         Coordinates
                     </th>
-                    <th>Size</th>
+                    <th>
+                        Size
+                    </th>
                     <th>
                         <button className="btn btn-success" onClick={() => setOpenAddZoneModal(true)}>
                             {plusSVG}
@@ -87,7 +80,6 @@ const ZonesTable = ({zones, editZone, deleteZone, flyToZone, setOpenAddZoneModal
                                     {zone.type}</div>
                             </td>
                             <td>{zone._id}</td>
-                            <td>Weert</td>
                             <td>
                                 <p>[{zone.lnglat.coordinates[0]},</p>
                                 {zone.lnglat.coordinates[1]}]

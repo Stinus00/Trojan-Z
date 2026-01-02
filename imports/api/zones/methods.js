@@ -8,7 +8,7 @@ import {BattlesCollection} from "../battles/collection";
 const metersToRadian = (meters) => meters / 6378137;
 
 Meteor.methods({
-    async getZones(page = 1, limit = 10) {
+    async getZones(page = 1, limit = 10, sort = { field: 'createdAt', dir: 1 }) {
 
         check(page, Number);
         check(limit, Number);
@@ -19,7 +19,7 @@ Meteor.methods({
             .find({ }, {
                 skip,
                 limit,
-                sort: { createdAt: 1 },
+                sort: {[sort.field]: sort.dir},
                 fields: { name: 1, type: 1, size: 1, lnglat: 1, createdAt: 1},
             })
             .fetch();

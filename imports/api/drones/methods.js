@@ -60,10 +60,10 @@ Meteor.methods({
                     endTimeDrones: newDate,
                     lastUpdateTimeDrones: new Date(),
                     startTimeDrones: new Date(),
+                    startHealthDrones: newHealth,
                 },
                 $inc: {
                     healthDrones: newHealing,
-                    startHealthDrones: newHealing
                 }
             }
         )
