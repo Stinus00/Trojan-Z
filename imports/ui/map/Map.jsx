@@ -5,21 +5,22 @@ import { useNavigate } from "react-router-dom";
 
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import MapCircleScanner from "./layers/MapCircleScannerLayer";
-import {updatePlayerLocation} from "/functions/map/updatePlayerLocation";
 
-import _ from "lodash";
-import {TEAMS} from "../../api/battles/enums";
 import MapPlayersLayer from "./layers/MapPlayersLayer";
+import MapCircleScanner from "./layers/MapCircleScannerLayer";
 import MapZonesLayer from "./layers/MapZonesLayer";
+import {DraggableUser} from "./layers/DraggableUser";
+
+import ZoneActionModal from "./layers/popups/ZoneActionModal";
+import PointPopup from "./layers/popups/PointsPopup";
+import PlayerActionModal from "./layers/popups/BattleActionModal";
 
 import {nearbyPlayers} from "/functions/map/nearbyPlayers";
-import {nearbyZones} from "../../../functions/map/nearbyZones";
-import checkBeforProceedMap from "../../../functions/map/checkBeforeProcceedMap";
-import ZoneActionModal from "./layers/popups/ZoneActionModal";
-import PoinstPopup from "./layers/popups/PointsPopup";
+import {nearbyZones} from "/functions/map/nearbyZones";
+import {updatePlayerLocation} from "/functions/map/updatePlayerLocation";
+import checkBeforeProceedMap from "/functions/map/checkBeforeProcceedMap";
+
 import DronesTimer from "./ui/DronesTimer";
-import PlayerActionModal from "./layers/popups/BattleActionModal";
 import LogoutButton from "./ui/LogoutButton";
 import {BattleTimer} from "./ui/BattleTimer";
 
@@ -34,6 +35,7 @@ export const MapboxMap = () => {
     const mapScannerRef = useRef(null);
 
     const [coordinates, setCoordinates] = useState([0,0])
+    const [markerCoordinates, setMarkerCoordinates] = useState([0,0])
     const [playerHeading, setPlayerHeading] = useState(0)
     const detectionRadius = 100;
 
@@ -98,7 +100,7 @@ export const MapboxMap = () => {
 
     useEffect(() => {
 
-        if(!start || !checkBeforProceedMap(mapContainerRef, mapRef))
+        if(!start || !checkBeforeProceedMap(mapContainerRef, mapRef))
             return;
 
         // Init Map
@@ -213,12 +215,13 @@ export const MapboxMap = () => {
             />
 
             {mapLoaded && <MapCircleScanner ref={mapScannerRef} mapRef={mapRef} coordinates={coordinates} detectionRadius={detectionRadius}/>}
-            {mapLoaded && <MapZonesLayer zones={zones} mapRef={mapRef} coordinates={coordinates}/>}
+            {mapLoaded && <MapZonesLayer zones={zones} mapRef={mapRef} coordinates={markerCoordinates}/>}
             {mapLoaded && <MapPlayersLayer players={players} mapRef={mapRef} setClickedZone={setClickedZone} setClickedPlayer={setClickedPlayer}/>}
+            {mapLoaded && <DraggableUser mapRef={mapRef} setMarkerCoordinates={setMarkerCoordinates} /> }
 
-            {mapLoaded && <ZoneActionModal zoneFeatures={clickedZone} setClickedZone={setClickedZone} setPointPopups={setPointPopups}/>}
-            {mapLoaded && <PlayerActionModal playerFeatures={clickedPlayer} setClickedPlayer={setClickedPlayer}/>}
-            <PoinstPopup pointPopups={pointPopups}/>
+            <ZoneActionModal zoneFeatures={clickedZone} setClickedZone={setClickedZone} setPointPopups={setPointPopups}/>
+            <PlayerActionModal playerFeatures={clickedPlayer} setClickedPlayer={setClickedPlayer}/>
+            <PointPopup pointPopups={pointPopups}/>
 
             <DronesTimer/>
             <LogoutButton/>

@@ -72,11 +72,11 @@ const UploadGeoJSONModal = ({openGeoJSONModal, setOpenGeoJSONModal, getZones}) =
                 <h3 className="text-lg font-bold" ref={topModal}>Hello!</h3>
                 <p className="py-4">Press ESC key or click the button below to close</p>
 
-                <fieldset className="fieldset">
-                    <legend className="fieldset-legend">Upload GeoJSON file</legend>
-                    <input type="file" className="file-input" accept=".geojson" onChange={e => handleChange(e)}/>
-                    <label className="label">Max size 2MB</label>
-                </fieldset>
+                {/*<fieldset className="fieldset">*/}
+                {/*    <legend className="fieldset-legend">Upload GeoJSON file</legend>*/}
+                {/*    <input type="file" className="file-input" accept=".geojson" onChange={e => handleChange(e)}/>*/}
+                {/*    <label className="label">Max size 2MB</label>*/}
+                {/*</fieldset>*/}
                 <br/>
 
                 <div className="mockup-code w-full h-full right-px mr-4">
@@ -85,7 +85,7 @@ const UploadGeoJSONModal = ({openGeoJSONModal, setOpenGeoJSONModal, getZones}) =
                       <b>QUERY</b>
                       <p></p>
                       <code className="text-balance">
-                          {geoJSONFile}
+                          <textarea className="textarea textarea-ghost w-full" placeholder="No Query Given" style={{outlineWidth: 0, backgroundColor: "black"}}></textarea>
                       </code>
                   </pre>
                 </div>
