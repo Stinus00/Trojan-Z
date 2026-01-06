@@ -88,7 +88,7 @@ const ZonesPage = ({resize}) => {
                     <legend className="fieldset-legend">Upload</legend>
                     <button className="btn btn-success"
                             onClick={() => setOpenUploadGeoJSONModal(!openUploadGeoJSONModal)}>
-                        Upload GeoJSON
+                        Upload Using Query
                     </button>
                 </fieldset>
             </div>

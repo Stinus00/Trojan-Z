@@ -231,11 +231,6 @@ out center;`
                 <h3 className="text-lg font-bold" ref={topModal}>Hello!</h3>
                 <p className="py-4">Press ESC key or click the button below to close</p>
 
-                {/*<fieldset className="fieldset">*/}
-                {/*    <legend className="fieldset-legend">Upload GeoJSON file</legend>*/}
-                {/*    <input type="file" className="file-input" accept=".geojson" onChange={e => handleChange(e)}/>*/}
-                {/*    <label className="label">Max size 2MB</label>*/}
-                {/*</fieldset>*/}
                 <br/>
                 <div className="flex">
                     <div className="w-full">
