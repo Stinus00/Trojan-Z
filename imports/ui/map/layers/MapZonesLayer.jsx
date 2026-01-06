@@ -10,7 +10,7 @@ import _ from "lodash";
 
 // import '/imports/styling/PopupStyle.css'
 
-function MapZonesLayer({mapRef, zones, coordinates}) {
+function MapZonesLayer({mapRef, zones, coordinates, markerCoordinates, isAdmin}) {
   const [isZonesLoaded, setIsZonesLoaded] = useState(false);
   const [geoJson, setGeoJson] = useState([])
 
@@ -146,7 +146,12 @@ function MapZonesLayer({mapRef, zones, coordinates}) {
     {
       for (const key in features) {
         const feature = features[key]
-        const inside = turf.booleanPointInPolygon(coordinates, feature);
+
+        let inside
+        if(isAdmin)
+          inside = turf.booleanPointInPolygon(markerCoordinates, feature)
+        else
+          inside = turf.booleanPointInPolygon(coordinates, feature);
 
         if (inside) {
           map.setFeatureState(

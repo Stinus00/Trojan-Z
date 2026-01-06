@@ -6,6 +6,7 @@ import {PlayersCollection} from "../players/collection";
 import {BATTLESTATUS} from "./enums";
 import {TEAMS} from "../players/enums";
 import {DronesCollection} from "../drones/collection";
+import {adminOnly} from "../accounts/methods";
 
 const battleTimeouts = new Map();
 
@@ -58,6 +59,7 @@ async function insertBattle({challengerId, targetId, startTime, infectedWinTime,
 
 Meteor.methods({
     async getBattles(page = 1, limit = 10) {
+        await adminOnly()
 
         check(page, Number);
         check(limit, Number);
@@ -96,6 +98,8 @@ Meteor.methods({
         return {battles, total};
     },
     async getTotalBattles() {
+        await adminOnly()
+
         return await BattlesCollection.find().countAsync()
     },
 
@@ -165,33 +169,6 @@ Meteor.methods({
         return battleId
     },
 
-    // // Old Code
-    // async acceptBattle(battleId,
-    //                       startTimeModifierSeconds = 15 /* 15 Seconds */,
-    //                       endTimeModifierSeconds = 1200 /* 20 Minutes */) {
-    //     if (!this.userId) {
-    //         throw new Meteor.Error('not-authorized', 'You must be logged in to forfeit battles.');
-    //     }
-    //
-    //     const battle = await BattlesCollection.findOneAsync({_id: battleId}, {fields: {status: 1}});
-    //     clearBattleStartTimeout(battle, battleId)
-    //
-    //     const startTimeModifier = startTimeModifierSeconds * 1000
-    //     const endTimeModifier = endTimeModifierSeconds * 1000
-    //
-    //     const startTime = new Date()
-    //     startTime.setTime(startTime.getTime() + startTimeModifier);
-    //     const endTime = new Date(startTime.getTime() + endTimeModifier)
-    //
-    //     const delay = endTime.getTime() - new Date().getTime()
-    //
-    //     createBattleStartTimeout(battleId, delay)
-    //
-    //     await BattlesCollection.updateAsync({_id: battleId}, {$set: {status: BATTLESTATUS.ONGOING, startTime: startTime, endTime: endTime}})
-    //
-    //     console.log(`Challenge ${battleId} accepted.`);
-    // },
-
     async forfeitBattle(battleId) {
         if (!this.userId) {
             throw new Meteor.Error('not-authorized', 'You must be logged in to forfeit battles.');
@@ -205,24 +182,6 @@ Meteor.methods({
 
         await BattlesCollection.updateAsync({_id: battleId}, {$set: {status: BATTLESTATUS.FORFEIT}})
     },
-
-    // // Old Code
-    // async setWinner(battleId){
-    //     if (!this.userId) {
-    //         throw new Meteor.Error('not-authorized', 'You must be logged in to be declared a winner.');
-    //     }
-    //
-    //     // Set winner to this user
-    //     const winner = this.userId
-    //     const battle = await BattlesCollection.find({_id: battleId}, {fields: {challengerId: 1, targetId: 1}}).fetch()
-    //
-    //     if(battle.challengerId === winner)
-    //     {
-    //         await PlayersCollection.updateAsync({_id: battle.targetId}, {$set: {team: TEAMS.ZOMBIE}})
-    //     }
-    //
-    //     await BattlesCollection.updateAsync({_id: battleId}, {$set: {winner, status: BATTLESTATUS.ENDED, endTime: new Date()}})
-    // },
 
     async survivorWin(battleId, survivorId = this.userId) {
         if (!this.userId) {

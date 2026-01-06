@@ -4,11 +4,14 @@ import {PlayersCollection} from './collection';
 import {Roles} from 'meteor/roles'
 import {ROLES} from "../accounts/enums";
 import {DronesCollection} from "../drones/collection";
+import {adminOnly} from "../accounts/methods";
 
 const metersToRadian = (meters) => meters / 6378137;
 
 Meteor.methods({
     async getPlayers(page = 1, limit = 10) {
+
+        await adminOnly()
 
         check(page, Number);
         check(limit, Number);
@@ -128,6 +131,8 @@ Meteor.methods({
         console.log([lng, lat])
     },
     async updateRolesPlayer(playerId, updatedRoles) {
+        await adminOnly()
+
         const allRoles = []
         const roleKeys = Object.keys(ROLES)
         for (let i = 0; i < roleKeys.length; i++) {
@@ -165,6 +170,8 @@ Meteor.methods({
     },
 
     async setRoleAllPlayers() {
+        await adminOnly()
+
         const players = await PlayersCollection.find().fetch()
 
         const playersWithRoles = await Promise.all(
@@ -185,6 +192,8 @@ Meteor.methods({
     },
 
     async deletePlayer(playerId) {
+        await adminOnly()
+
         PlayersCollection.removeAsync({ _id: playerId })
         Meteor.users.removeAsync({_id: playerId})
     },
@@ -200,7 +209,6 @@ function isToday(date) {
     return nowString === previousString;
 
 }
-
 function convertToDate(date) {
     const day = date.getDate()
     const month = date.getMonth()

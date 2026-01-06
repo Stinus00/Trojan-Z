@@ -24,7 +24,7 @@ import DronesTimer from "./ui/DronesTimer";
 import LogoutButton from "./ui/LogoutButton";
 import {BattleTimer} from "./ui/BattleTimer";
 
-export const MapboxMap = () => {
+export const MapboxMap = ({isAdmin}) => {
     mapboxgl.accessToken = Meteor.settings.public.mapbox_key;
 
     let start = true;
@@ -34,10 +34,10 @@ export const MapboxMap = () => {
 
     const mapScannerRef = useRef(null);
 
-    const [coordinates, setCoordinates] = useState([0,0])
-    const [markerCoordinates, setMarkerCoordinates] = useState([0,0])
+    const [coordinates, setCoordinates] = useState([0, 0])
+    const [markerCoordinates, setMarkerCoordinates] = useState([0, 0])
     const [playerHeading, setPlayerHeading] = useState(0)
-    const detectionRadius = 100;
+    const detectionRadius = 200;
 
     const [clickedZone, setClickedZone] = useState(null)
     const [clickedPlayer, setClickedPlayer] = useState(null)
@@ -45,6 +45,8 @@ export const MapboxMap = () => {
 
     const [players, setPlayers] = useState(null)
     const [zones, setZones] = useState(null)
+
+    const [currentBattle, setCurrentBattle] = useState(null)
 
     const [pointPopups, setPointPopups] = useState([])
 
@@ -90,17 +92,17 @@ export const MapboxMap = () => {
 
     updatePlayerLocation(setCoordinates, timeout)
     nearbyPlayers(userId, coordinates, detectionRadius, setPlayers, mapScannerRef, mapLoaded, timeout)
-    nearbyZones(userId, coordinates, detectionRadius, setZones, mapScannerRef, mapLoaded, timeout)
+    nearbyZones(userId, coordinates, detectionRadius, setZones, mapLoaded, timeout)
 
     function hideControl() {
         const control = document.getElementsByClassName('mapboxgl-ctrl-top-right')[0]
-        if(control)
+        if (control)
             control.style.display = 'none';
     }
 
     useEffect(() => {
 
-        if(!start || !checkBeforeProceedMap(mapContainerRef, mapRef))
+        if (!start || !checkBeforeProceedMap(mapContainerRef, mapRef))
             return;
 
         // Init Map
@@ -145,6 +147,13 @@ export const MapboxMap = () => {
             console.log("✅ Map loaded.");
             setMapLoaded(true);
             geoLocation.trigger();
+
+            if(isAdmin)
+            {
+                mapRef.current.scrollZoom.enable()
+                mapRef.current.touchZoomRotate.enable()
+                mapRef.current.dragPan.enable()
+            }
         });
 
         mapRef.current.on('error', (e) => {
@@ -165,6 +174,15 @@ export const MapboxMap = () => {
     }, [start]);
 
     useEffect(() => {
+        if(isAdmin) {
+            mapRef.current.scrollZoom.enable()
+            mapRef.current.touchZoomRotate.enable()
+            mapRef.current.dragPan.enable()
+            console.log('isAdmin');
+        }
+    }, [isAdmin]);
+
+    useEffect(() => {
         if (!mapRef.current) return;
 
         mapRef.current.easeTo({
@@ -177,15 +195,13 @@ export const MapboxMap = () => {
     }, [coordinates, playerHeading]);
 
     useEffect(() => {
-        if(clickedZone)
-        {
+        if (clickedZone) {
             const zoneActionModal = document.getElementById('zone_action_modal');
             zoneActionModal.showModal()
         }
     }, [clickedZone]);
     useEffect(() => {
-        if(clickedPlayer)
-        {
+        if (clickedPlayer) {
             const playerActionModal = document.getElementById('player_action_modal');
             playerActionModal.showModal()
         }
@@ -214,19 +230,23 @@ export const MapboxMap = () => {
                 }}
             />
 
-            {mapLoaded && <MapCircleScanner ref={mapScannerRef} mapRef={mapRef} coordinates={coordinates} detectionRadius={detectionRadius}/>}
-            {mapLoaded && <MapZonesLayer zones={zones} mapRef={mapRef} coordinates={markerCoordinates}/>}
-            {mapLoaded && <MapPlayersLayer players={players} mapRef={mapRef} setClickedZone={setClickedZone} setClickedPlayer={setClickedPlayer}/>}
-            {mapLoaded && <DraggableUser mapRef={mapRef} setMarkerCoordinates={setMarkerCoordinates} /> }
+            {mapLoaded && <MapCircleScanner ref={mapScannerRef} mapRef={mapRef} coordinates={coordinates}
+                                            detectionRadius={detectionRadius}/>}
+            {mapLoaded && <MapZonesLayer zones={zones} mapRef={mapRef} coordinates={coordinates}
+                                         markerCoordinates={markerCoordinates} isAdmin={isAdmin}/>}
+            {mapLoaded && <MapPlayersLayer players={players} mapRef={mapRef} setClickedZone={setClickedZone}
+                                           setClickedPlayer={setClickedPlayer}/>}
+            {mapLoaded && isAdmin && <DraggableUser mapRef={mapRef} setMarkerCoordinates={setMarkerCoordinates}/>}
 
-            <ZoneActionModal zoneFeatures={clickedZone} setClickedZone={setClickedZone} setPointPopups={setPointPopups}/>
+            <ZoneActionModal zoneFeatures={clickedZone} setClickedZone={setClickedZone}
+                             setPointPopups={setPointPopups} currentBattle={currentBattle}/>
             <PlayerActionModal playerFeatures={clickedPlayer} setClickedPlayer={setClickedPlayer}/>
             <PointPopup pointPopups={pointPopups}/>
 
             <DronesTimer/>
             <LogoutButton/>
 
-            <BattleTimer/>
+            <BattleTimer currentBattle={currentBattle} setCurrentBattle={setCurrentBattle()}/>
         </>
     )
 }

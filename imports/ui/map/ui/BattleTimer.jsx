@@ -4,9 +4,8 @@ import "/styling/BattleTimer.css"
 import {subscribeBattle} from "../../../../functions/subscribe/subscribeBattle";
 import {BATTLESTATUS} from "../../../api/battles/enums";
 
-export const BattleTimer = () => {
+export const BattleTimer = ({currentBattle, setCurrentBattle}) => {
 
-    const [currentBattle, setCurrentBattle] = useState(null)
     const [battleStatus, setBattleStatus] = useState(BATTLESTATUS.ENDED)
 
     const [initialTime, setInitialTime] = useState(0)

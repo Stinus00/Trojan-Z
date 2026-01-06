@@ -2,7 +2,7 @@ import React from "react";
 import { Meteor } from "meteor/meteor";
 import { LuPackage, LuHeart, LuUser } from "react-icons/lu";
 
-const ZoneActionModal = ({zoneFeatures, setClickedZone, setPointPopups}) => {
+const ZoneActionModal = ({zoneFeatures, setClickedZone, setPointPopups, currentBattle}) => {
     const close = () => {
         const zoneActionModal = document.getElementById('zone_action_modal');
         setClickedZone(null)
@@ -86,6 +86,11 @@ const ZoneActionModal = ({zoneFeatures, setClickedZone, setPointPopups}) => {
                 // Todo: Stop infection
                 // // Todo: Stop battle
                 // // Todo: Set winner
+
+                if(currentBattle && Meteor.userId() === currentBattle.targetId)
+                {
+                    Meteor.call('survivorWin', currentBattle._id, Meteor.userId())
+                }
                 break;
             }
             case 'items': {
