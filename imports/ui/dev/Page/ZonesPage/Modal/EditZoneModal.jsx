@@ -7,6 +7,7 @@ const EditZoneModal = ({zone, openEditZoneModal, setOpenEditZoneModal, getZones}
 
     const [id, setId] = useState('')
     const [name, setName] = useState("")
+    const [location, setLocation] = useState("")
     const [type, setType] = useState("none")
     const [size, setSize] = useState(30)
     const [lngLat, setLngLat] = useState(null)
@@ -46,7 +47,8 @@ const EditZoneModal = ({zone, openEditZoneModal, setOpenEditZoneModal, getZones}
             {   name,
                 coordinates: [lngLat.lng,lngLat.lat],
                 type,
-                size
+                size,
+                location
             }
             
         Meteor.call('editZone', id, details)
@@ -102,6 +104,17 @@ const EditZoneModal = ({zone, openEditZoneModal, setOpenEditZoneModal, getZones}
                        required
                        value={name}
                        onChange={(e) => setName(e.target.value)}
+                />
+            </fieldset>
+
+            <fieldset className="fieldset">
+                <legend className="fieldset-legend">Location</legend>
+                <input type="text" placeholder="Type here"
+                       className="input validator"
+                       minLength='1'
+                       required
+                       value={location}
+                       onChange={(e) => setLocation(e.target.value)}
                 />
             </fieldset>
 

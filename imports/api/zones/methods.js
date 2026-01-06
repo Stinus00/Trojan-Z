@@ -20,7 +20,7 @@ Meteor.methods({
                 skip,
                 limit,
                 sort: {[sort.field]: sort.dir},
-                fields: { name: 1, type: 1, size: 1, lnglat: 1, createdAt: 1},
+                fields: { name: 1, type: 1, size: 1, location: 1, lnglat: 1, createdAt: 1},
             })
             .fetch();
 
@@ -89,11 +89,11 @@ Meteor.methods({
         console.log([lng, lat])
     },
 
-    async addZone({name, type, size, coordinates}){
+    async addZone({name, type, size, coordinates, location}){
 
         const lnglat = {type: "Point", coordinates}
 
-        ZoneSchema.validate({name, type, size, lnglat,
+        ZoneSchema.validate({name, type, size, lnglat, location,
             createdAt: new Date()})
 
         return await ZonesCollection.insertAsync({
@@ -101,19 +101,20 @@ Meteor.methods({
             type,
             size,
             lnglat,
+            location,
             createdAt: new Date(),
         });
     },
 
-    async editZone(zoneId, {name, type, size, coordinates}){
+    async editZone(zoneId, {name, type, size, coordinates, location}){
 
         const lnglat = {type: "Point", coordinates}
 
-        ZoneSchema.validate({name, type, size, lnglat,
+        ZoneSchema.validate({name, type, size, lnglat, location,
             createdAt: new Date()})
 
         return await ZonesCollection.updateAsync({ _id: zoneId },
-            { $set: {name, type, size, lnglat} });
+            { $set: {name, type, size, lnglat, location} });
     },
 
     async deleteZone(zoneId) {

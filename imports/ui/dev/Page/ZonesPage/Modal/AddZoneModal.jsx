@@ -6,6 +6,7 @@ import MapZone from "./MapZone";
 const AddZoneModal = ({openAddZoneModal, setOpenAddZoneModal, getZones}) => {
 
     const [name, setName] = useState("")
+    const [location, setLocation] = useState("")
     const [type, setType] = useState("none")
     const [size, setSize] = useState(30)
     const [lngLat, setLngLat] = useState(null)
@@ -42,7 +43,8 @@ const AddZoneModal = ({openAddZoneModal, setOpenAddZoneModal, getZones}) => {
             {   name,
                 coordinates: [lngLat.lng,lngLat.lat],
                 type,
-                size
+                size,
+                location
             }
 
         Meteor.call('addZone', details)
@@ -87,6 +89,17 @@ const AddZoneModal = ({openAddZoneModal, setOpenAddZoneModal, getZones}) => {
                        required
                        value={name}
                        onChange={(e) => setName(e.target.value)}
+                />
+            </fieldset>
+
+            <fieldset className="fieldset">
+                <legend className="fieldset-legend">Location</legend>
+                <input type="text" placeholder="Type here"
+                       className="input validator"
+                       minLength='1'
+                       required
+                       value={location}
+                       onChange={(e) => setLocation(e.target.value)}
                 />
             </fieldset>
 
