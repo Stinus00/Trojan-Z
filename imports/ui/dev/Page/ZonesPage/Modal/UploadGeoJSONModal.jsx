@@ -1,7 +1,5 @@
 import React, {useRef, useState, useEffect} from "react";
 import {ZONETYPE} from "../../../../../api/zones/enums";
-import MapZoneModal from "./MapZoneModal";
-import MapZone from "./MapZone";
 import ZonesShowcase from "../ZonesShowcase";
 
 const UploadGeoJSONModal = ({openGeoJSONModal, setOpenGeoJSONModal, getZones}) => {

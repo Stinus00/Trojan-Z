@@ -1,6 +1,5 @@
 import React, {useRef, useState, useEffect} from "react";
 import {ZONETYPE} from "../../../../../api/zones/enums";
-import MapZoneModal from "./MapZoneModal";
 import MapZone from "./MapZone";
 
 const EditZoneModal = ({zone, openEditZoneModal, setOpenEditZoneModal, getZones}) => {
