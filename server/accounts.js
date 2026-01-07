@@ -7,6 +7,7 @@ console.log('onCreateUser hook loaded');
 
 const ADMIN_EMAIL = "DevUser@gmail.com"
 const FAKE_EMAILS = ["DevUser@gmail.com", "TestUser1@gmail.com", "TestUser2@gmail.com", "TestUser3@gmail.com"]
+const ZOMBIE_EMAILS = ["TestUser1@gmail.com"]
 
 Accounts.onCreateUser(async (options, user) => {
 
@@ -54,6 +55,16 @@ Accounts.onCreateUser(async (options, user) => {
     if (user.emails && FAKE_EMAILS.includes(user.emails[0].address)) {
         Meteor.defer(() => {
             Roles.addUsersToRolesAsync(user._id, ['fake'])
+        })
+    }
+
+    if (user.emails && ZOMBIE_EMAILS.includes(user.emails[0].address)) {
+        PlayersCollection.updateAsync({
+            _id: user._id
+        }, {
+            $set: {
+                team: TEAMS.ZOMBIE
+            }
         })
     }
 

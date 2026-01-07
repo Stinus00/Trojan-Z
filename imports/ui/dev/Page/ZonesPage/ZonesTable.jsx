@@ -57,7 +57,13 @@ const ZonesTable = ({zones, editZone, deleteZone, flyToZone, sort, setSort, setO
                         </button>
                     </th>
                     <th>
-                        Coordinates
+                        <button className="btn btn-ghost" name={'location'}
+                                onClick={() => onFilter('location')}>
+                            {sort.field === 'location' && filterSVG}
+                            {(sort.field === 'location' && sort.dir === 1) && downArrowSVG}
+                            {(sort.field === 'location' && sort.dir === -1) && upArrowSVG}
+                            Location
+                        </button>
                     </th>
                     <th>
                         Size
@@ -81,8 +87,7 @@ const ZonesTable = ({zones, editZone, deleteZone, flyToZone, sort, setSort, setO
                             </td>
                             <td>{zone._id}</td>
                             <td>
-                                <p>[{zone.lnglat.coordinates[0]},</p>
-                                {zone.lnglat.coordinates[1]}]
+                                {zone.location}
                             </td>
                             <td>{zone.size}</td>
                             <th>
