@@ -47,15 +47,15 @@ const ZonesTable = ({zones, editZone, deleteZone, flyToZone, sort, setSort, setO
                             Type
                         </button>
                     </th>
-                    <th>
-                        <button className="btn btn-ghost" name={'id'}
-                                onClick={() => onFilter('_id')}>
-                            {sort.field === '_id' && filterSVG}
-                            {(sort.field === '_id' && sort.dir === 1) && downArrowSVG}
-                            {(sort.field === '_id' && sort.dir === -1) && upArrowSVG}
-                            ID
-                        </button>
-                    </th>
+                    {/*<th>*/}
+                    {/*    <button className="btn btn-ghost" name={'id'}*/}
+                    {/*            onClick={() => onFilter('_id')}>*/}
+                    {/*        {sort.field === '_id' && filterSVG}*/}
+                    {/*        {(sort.field === '_id' && sort.dir === 1) && downArrowSVG}*/}
+                    {/*        {(sort.field === '_id' && sort.dir === -1) && upArrowSVG}*/}
+                    {/*        ID*/}
+                    {/*    </button>*/}
+                    {/*</th>*/}
                     <th>
                         <button className="btn btn-ghost" name={'location'}
                                 onClick={() => onFilter('location')}>
@@ -85,7 +85,7 @@ const ZonesTable = ({zones, editZone, deleteZone, flyToZone, sort, setSort, setO
                                 <div className={"badge badge-outline badge-soft " + badgeColor(zone.type)}>
                                     {zone.type}</div>
                             </td>
-                            <td>{zone._id}</td>
+                            {/*<td>{zone._id}</td>*/}
                             <td>
                                 {zone.location}
                             </td>
