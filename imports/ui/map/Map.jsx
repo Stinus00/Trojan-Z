@@ -23,6 +23,7 @@ import checkBeforeProceedMap from "/functions/map/checkBeforeProcceedMap";
 import DronesTimer from "./ui/DronesTimer";
 import LogoutButton from "./ui/LogoutButton";
 import {BattleTimer} from "./ui/BattleTimer";
+import OpenStreetmapCredits from "./ui/OpenStreetmapCredits";
 
 export const MapboxMap = ({isAdmin}) => {
     mapboxgl.accessToken = Meteor.settings.public.mapbox_key;
@@ -246,7 +247,9 @@ export const MapboxMap = ({isAdmin}) => {
             <DronesTimer/>
             <LogoutButton/>
 
-            <BattleTimer currentBattle={currentBattle} setCurrentBattle={setCurrentBattle()}/>
+            <BattleTimer currentBattle={currentBattle} setCurrentBattle={setCurrentBattle}/>
+
+            <OpenStreetmapCredits/>
         </>
     )
 }

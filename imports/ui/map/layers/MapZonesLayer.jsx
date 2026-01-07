@@ -148,6 +148,9 @@ function MapZonesLayer({mapRef, zones, coordinates, markerCoordinates, isAdmin})
         const feature = features[key]
 
         let inside
+
+        console.log('admin', isAdmin);
+
         if(isAdmin)
           inside = turf.booleanPointInPolygon(markerCoordinates, feature)
         else
@@ -172,7 +175,7 @@ function MapZonesLayer({mapRef, zones, coordinates, markerCoordinates, isAdmin})
 
   useEffect(() => {
     checkPointInZones()
-  }, [coordinates]);
+  }, [coordinates, markerCoordinates]);
 
   return null;
 }

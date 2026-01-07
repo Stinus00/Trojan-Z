@@ -1,8 +1,22 @@
-import React from "react";
+import React, {useState, useEffect} from "react";
 import { Meteor } from "meteor/meteor";
 import { LuPackage, LuHeart, LuUser } from "react-icons/lu";
+import '/styling/ZoneActionModal.css'
 
 const ZoneActionModal = ({zoneFeatures, setClickedZone, setPointPopups, currentBattle}) => {
+    const [showCopyrightPopup, setShowCopyrightPopup] = useState(false)
+    const [canHover, setCanHover] = useState(false);
+
+    useEffect(() => {
+        const mq = window.matchMedia("(hover: hover)");
+        setCanHover(mq.matches);
+
+        const handler = (e) => setCanHover(e.matches);
+        mq.addEventListener("change", handler);
+
+        return () => mq.removeEventListener("change", handler);
+    }, []);
+
     const close = () => {
         const zoneActionModal = document.getElementById('zone_action_modal');
         setClickedZone(null)
@@ -139,7 +153,7 @@ const ZoneActionModal = ({zoneFeatures, setClickedZone, setPointPopups, currentB
                 return {
                     icon: LuHeart,
                     title: 'Heal Units',
-                    description: 'Restore health to your units',
+                    description: 'Restore health to your units and remove infection',
                     action: 'heal',
                     buttonText: 'Heal Units',
                     buttonColor: 'bg-green-600 hover:bg-green-700',
@@ -149,7 +163,7 @@ const ZoneActionModal = ({zoneFeatures, setClickedZone, setPointPopups, currentB
             case 'resupply':
                 return {
                     icon: LuPackage,
-                    title: 'Collect Items',
+                    title: 'Collect Items and gain extra points',
                     description: 'Gather supplies and equipment',
                     action: 'items',
                     buttonText: 'Collect Items',
@@ -189,13 +203,35 @@ const ZoneActionModal = ({zoneFeatures, setClickedZone, setPointPopups, currentB
                     <div className="bg-slate-800 rounded-lg border border-slate-700 shadow-xl">
                         {/* Header */}
                         <div className={`${getZoneColor()} p-4 rounded-t-lg flex items-center justify-between`}>
-                            <h2 className="text-white">{zoneJSON.name}</h2>
+                            <div className={'flex'}>
+                                <div className={'zone-button-wrapper'}
+                                     onMouseEnter={canHover ? () => setShowCopyrightPopup(true) : undefined}
+                                     onMouseLeave={canHover ? () => setShowCopyrightPopup(false) : undefined}
+                                     onClick={() => setShowCopyrightPopup((s) => !s)}
+                                >
+                                    <button className={'mr-2'}>
+                                        {infoIcon()}
+                                    </button>
+                                    {showCopyrightPopup &&
+                                        <div className='zone-popup'>
+                                            <div className='zone-popup-content'>
+                                                {zoneJSON.from}
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+
+                                <h2 className="text-white">{zoneJSON.name}</h2>
+                            </div>
+
+                            <div>
                             <button
-                                onClick={() => close()}
-                                className="cursor-pointer text-white hover:bg-white/10 p-1 rounded transition-colors"
-                            >
-                                X
-                            </button>
+                                    onClick={() => close()}
+                                    className="cursor-pointer text-white hover:bg-white/10 p-1 rounded transition-colors"
+                                >
+                                    X
+                                </button>
+                            </div>
                         </div>
 
                         {/* Content */}
@@ -223,6 +259,10 @@ const ZoneActionModal = ({zoneFeatures, setClickedZone, setPointPopups, currentB
                                 </div>
                             )}
 
+                            {/*<div>*/}
+                            {/*    <p className="text-slate-400 text-xs">{zoneJSON.from}</p>*/}
+                            {/*</div>*/}
+
                             {/*{isOnCooldown && (*/}
                             {/*    <div className="bg-red-500/10 border border-red-500/50 rounded p-3">*/}
                             {/*        <p className="text-red-500 text-sm">This zone is on cooldown for {formatTime(remainingTime)}</p>*/}
@@ -239,7 +279,7 @@ const ZoneActionModal = ({zoneFeatures, setClickedZone, setPointPopups, currentB
                                 }}
                                 disabled={!zoneFeatures.inRange
                                     // || isOnCooldown
-                            }
+                                }
                                 className={`w-full cursor-pointer ${actionInfo.buttonColor} text-white p-3 rounded flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed`}
                             >
                                 {/*<Icon className="w-5 h-5" />*/}
@@ -335,3 +375,27 @@ async function createPointsPopup(basePoints, bonuses, totalPoints, now, setPoint
         }, 2500);
     // }
 }
+
+const infoIcon = () => (
+    <div>
+        <svg fill="#000000" version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg"
+             xmlns:xlink="http://www.w3.org/1999/xlink" width="12px" height="12px" viewBox="0 0 416.979 416.979"
+             xml:space="preserve"><g id="SVGRepo_bgCarrier" strokeWidth="0"></g>
+            <g id="SVGRepo_tracerCarrier" strokeLinecap="round" strokeLinejoin="round"></g>
+            <g id="SVGRepo_iconCarrier"> <g> <path
+                d="M356.004,61.156c-81.37-81.47-213.377-81.551-294.848-0.182c-81.47,81.371-81.552,213.379-0.181,294.85 c81.369,81.47,213.378,81.551,294.849,0.181C437.293,274.636,437.375,142.626,356.004,61.156z M237.6,340.786 c0,3.217-2.607,5.822-5.822,5.822h-46.576c-3.215,0-5.822-2.605-5.822-5.822V167.885c0-3.217,2.607-5.822,5.822-5.822h46.576 c3.215,0,5.822,2.604,5.822,5.822V340.786z M208.49,137.901c-18.618,0-33.766-15.146-33.766-33.765 c0-18.617,15.147-33.766,33.766-33.766c18.619,0,33.766,15.148,33.766,33.766C242.256,122.755,227.107,137.901,208.49,137.901z"></path> </g> </g></svg>
+    </div>
+)
+
+const popupStyle = {
+    position: "absolute",
+    top: "110%",
+    left: "50%",
+    transform: "translateX(-50%)",
+    padding: "8px 12px",
+    background: "#333",
+    color: "#fff",
+    borderRadius: "4px",
+    maxWidth: '400px',
+    zIndex: 1000,
+};

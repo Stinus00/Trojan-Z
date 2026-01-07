@@ -98,7 +98,7 @@ Meteor.methods({
         console.log([lng, lat])
     },
 
-    async addZone({name, type, size, coordinates, location}){
+    async addZone({name, type, size, coordinates, location, from}){
 
         await adminOnly()
 
@@ -113,6 +113,7 @@ Meteor.methods({
             size,
             lnglat,
             location,
+            from,
             createdAt: new Date(),
         });
     },

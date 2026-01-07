@@ -6,7 +6,6 @@ import ZonesShowcase from "../ZonesShowcase";
 
 const UploadGeoJSONModal = ({openGeoJSONModal, setOpenGeoJSONModal, getZones}) => {
 
-    const [geoJSONFile, setGeoJSONFile] = useState(null)
     const [location, setLocation] = useState("")
 
     const [type, setType] = useState("none")
@@ -148,7 +147,13 @@ out center;`
         convertToZoneObject(locations).map(zone => {
             console.log("Zone", zone)
 
-            Meteor.call('addZone', {name: zone.name, type: zone.type, coordinates: zone.lnglat.coordinates, size: zone.size, location})
+            Meteor.call('addZone', {
+                name: zone.name,
+                type: zone.type,
+                coordinates: zone.lnglat.coordinates,
+                size: zone.size,
+                location,
+                from: 'This zone is made available under the Open Database License: http://opendatacommons.org/licenses/odbl/1.0/. Any rights in individual contents of the database are licensed under the Database Contents License: http://opendatacommons.org/licenses/dbcl/1.0/'})
         })
 
         getZones()
@@ -161,6 +166,16 @@ out center;`
     function resetData() {
         // Todo: do something
         setResize(false)
+        setLocations([])
+        setLocation('')
+        setType('none')
+        setPreset({})
+        setQuery('')
+        setQueryName('')
+        setError('')
+
+        selectedPresetRef.current = ZONETYPE.NONE
+        selectedTypeRef.current = ZONETYPE.NONE
     }
 
     const zoneItems =
