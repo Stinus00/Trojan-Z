@@ -135,7 +135,6 @@ const PlayerActionModal = ({playerFeatures, setClickedPlayer}) => {
                                 </div>
                                 <div>
                                     <h3 className="text-white">{playerJSON.username}</h3>
-                                    <p className="text-slate-400 text-sm">{playerJSON.email}</p>
                                 </div>
                             </div>
 
