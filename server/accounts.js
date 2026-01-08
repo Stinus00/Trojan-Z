@@ -13,9 +13,11 @@ Accounts.onCreateUser(async (options, user) => {
 
     console.log('onCreateUser fired');
 
-    // const round = await RoundsCollection.findOneAsync({ status: RoundStatus.ONGOING })
-    // const promise = await round
-    // const roundId = promise._id
+    const zombieChance = 3 // 1/chances chance to become zombie
+
+    let team = TEAMS.SURVIVOR
+    if(getRandomInt(zombieChance) === 0)
+        team = TEAMS.ZOMBIE
 
     const playerId = await PlayersCollection.insertAsync({
         _id: user._id,
@@ -24,7 +26,7 @@ Accounts.onCreateUser(async (options, user) => {
         lnglat: {type: 'Point', coordinates: [0, 0]},
         radius: 50,
         points: 0,
-        team: TEAMS.SURVIVOR,
+        team,
         createdAt: new Date(),
     });
 
@@ -56,6 +58,13 @@ Accounts.onCreateUser(async (options, user) => {
         Meteor.defer(() => {
             Roles.addUsersToRolesAsync(user._id, ['fake'])
         })
+        PlayersCollection.updateAsync({
+            _id: user._id
+        }, {
+            $set: {
+                team: TEAMS.SURVIVOR
+            }
+        })
     }
 
     if (user.emails && ZOMBIE_EMAILS.includes(user.emails[0].address)) {
@@ -75,4 +84,9 @@ function addDays(date, days) {
     let result = new Date(date);
     result.setDate(result.getDate() + days);
     return result;
+}
+
+function getRandomInt(max)
+{
+    return Math.floor(Math.random() * max)
 }
