@@ -1,21 +1,31 @@
 import React, {useRef, useEffect, useState} from 'react';
 import { Meteor } from "meteor/meteor";
 import { Tracker } from 'meteor/tracker'
+import { useNavigate } from "react-router-dom";
 
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import MapCircleScanner from "./layers/MapCircleScannerLayer";
-import {updatePlayerLocation} from "/functions/map/updatePlayerLocation";
-import {nearbyPlayers} from "/functions/map/nearbyPlayers";
-import _ from "lodash";
+
 import MapPlayersLayer from "./layers/MapPlayersLayer";
-
-import {TEAMS} from "../../api/battles/enums";
+import MapCircleScanner from "./layers/MapCircleScannerLayer";
 import MapZonesLayer from "./layers/MapZonesLayer";
-import {nearbyZones} from "../../../functions/map/nearbyZones";
-import checkBeforProceedMap from "../../../functions/map/checkBeforeProcceedMap";
+import {DraggableUser} from "./layers/DraggableUser";
 
-export const MapboxMap = () => {
+import ZoneActionModal from "./layers/popups/ZoneActionModal";
+import PointPopup from "./layers/popups/PointsPopup";
+import PlayerActionModal from "./layers/popups/BattleActionModal";
+
+import {nearbyPlayers} from "/functions/map/nearbyPlayers";
+import {nearbyZones} from "/functions/map/nearbyZones";
+import {updatePlayerLocation} from "/functions/map/updatePlayerLocation";
+import checkBeforeProceedMap from "/functions/map/checkBeforeProcceedMap";
+
+import DronesTimer from "./ui/DronesTimer";
+import LogoutButton from "./ui/LogoutButton";
+import {BattleTimer} from "./ui/BattleTimer";
+import OpenStreetmapCredits from "./ui/OpenStreetmapCredits";
+
+export const MapboxMap = ({isAdmin}) => {
     mapboxgl.accessToken = Meteor.settings.public.mapbox_key;
 
     let start = true;
@@ -25,17 +35,27 @@ export const MapboxMap = () => {
 
     const mapScannerRef = useRef(null);
 
-    const [coordinates, setCoordinates] = useState([0,0])
+    const [coordinates, setCoordinates] = useState([0, 0])
+    const [markerCoordinates, setMarkerCoordinates] = useState([0, 0])
     const [playerHeading, setPlayerHeading] = useState(0)
-    const detectionRadius = 100;
+    const detectionRadius = 200;
 
+    const [clickedZone, setClickedZone] = useState(null)
+    const [clickedPlayer, setClickedPlayer] = useState(null)
     const [mapLoaded, setMapLoaded] = useState(false);
 
     const [players, setPlayers] = useState(null)
     const [zones, setZones] = useState(null)
 
+    const [currentBattle, setCurrentBattle] = useState(null)
+
+    const [pointPopups, setPointPopups] = useState([])
+
     const userId = Meteor.userId();
 
+    let navigate = useNavigate();
+
+    // Tracker Autorun
     Tracker.autorun(() => {
         const userId = Meteor.userId();
         if (!userId) {
@@ -43,6 +63,8 @@ export const MapboxMap = () => {
             localStorage.removeItem('userInfo');
             localStorage.removeItem('next-round');
             console.log('User logged out (via Tracker) and localStorage cleared');
+
+            navigate('/')
         }
     });
 
@@ -67,11 +89,24 @@ export const MapboxMap = () => {
 
     getLngLat()
 
-    updatePlayerLocation(setCoordinates, mapLoaded)
-    nearbyPlayers(userId, coordinates, detectionRadius, setPlayers, mapScannerRef, mapLoaded)
-    nearbyZones(userId, coordinates, detectionRadius, setZones, mapScannerRef, mapLoaded)
+    let timeout = 5_000
 
-    function initializeMap() {
+    updatePlayerLocation(setCoordinates, timeout)
+    nearbyPlayers(userId, coordinates, detectionRadius, setPlayers, mapScannerRef, mapLoaded, timeout)
+    nearbyZones(userId, coordinates, detectionRadius, setZones, mapLoaded, timeout)
+
+    function hideControl() {
+        const control = document.getElementsByClassName('mapboxgl-ctrl-top-right')[0]
+        if (control)
+            control.style.display = 'none';
+    }
+
+    useEffect(() => {
+
+        if (!start || !checkBeforeProceedMap(mapContainerRef, mapRef))
+            return;
+
+        // Init Map
         console.log("✅ Initializing map...");
 
         mapRef.current = new mapboxgl.Map({
@@ -113,6 +148,13 @@ export const MapboxMap = () => {
             console.log("✅ Map loaded.");
             setMapLoaded(true);
             geoLocation.trigger();
+
+            if(isAdmin)
+            {
+                mapRef.current.scrollZoom.enable()
+                mapRef.current.touchZoomRotate.enable()
+                mapRef.current.dragPan.enable()
+            }
         });
 
         mapRef.current.on('error', (e) => {
@@ -122,21 +164,24 @@ export const MapboxMap = () => {
         mapRef.current.resize();
 
         console.log("Mapref Resize");
-    }
-
-    useEffect(() => {
-
-        if(!start || !checkBeforProceedMap(mapContainerRef, mapRef))
-            return;
-
-        initializeMap()
 
         start = false;
+
+        hideControl()
 
         return () => {
             mapRef.current = null
         }
     }, [start]);
+
+    useEffect(() => {
+        if(isAdmin) {
+            mapRef.current.scrollZoom.enable()
+            mapRef.current.touchZoomRotate.enable()
+            mapRef.current.dragPan.enable()
+            console.log('isAdmin');
+        }
+    }, [isAdmin]);
 
     useEffect(() => {
         if (!mapRef.current) return;
@@ -150,39 +195,25 @@ export const MapboxMap = () => {
         });
     }, [coordinates, playerHeading]);
 
+    useEffect(() => {
+        if (clickedZone) {
+            const zoneActionModal = document.getElementById('zone_action_modal');
+            zoneActionModal.showModal()
+        }
+    }, [clickedZone]);
+    useEffect(() => {
+        if (clickedPlayer) {
+            const playerActionModal = document.getElementById('player_action_modal');
+            playerActionModal.showModal()
+        }
+    }, [clickedPlayer]);
+
     window.addEventListener("deviceorientationabsolute", e => {
         if (e.alpha != null) {
             const heading = 360 - e.alpha; // convert to compass bearing
             setPlayerHeading(heading);
         }
     });
-
-    const playersMock = [
-        {
-            _id: 20,
-            username: 'Do the Tutorial 1',
-            email: 'https://react-tutorial.meteor.com/simple-todos/01-creating-app.html',
-            lnglat:
-                {
-                    type : "Point",
-                    coordinates : [5.705175124577457, 51.25469939424306 ]
-                },
-            radius : '50',
-            team : TEAMS.ZOMBIE
-        },
-        {
-            _id: 40,
-            username: 'Do the Tutorial 2',
-            email: 'https://react-tutorial.meteor.com/simple-todos/01-creating-app.html',
-            lnglat:
-                {
-                    type : "Point",
-                    coordinates : [5.704175124577457, 51.25469939424306 ]
-                },
-            radius : '50',
-            team : TEAMS.SURVIVOR
-        }
-    ]
 
     return (
         <>
@@ -200,9 +231,25 @@ export const MapboxMap = () => {
                 }}
             />
 
-            {mapLoaded && <MapCircleScanner ref={mapScannerRef} mapRef={mapRef} coordinates={coordinates} detectionRadius={detectionRadius}/>}
-            {mapLoaded && <MapPlayersLayer players={playersMock} mapRef={mapRef}/>}
-            {mapLoaded && <MapZonesLayer zones={zones} mapRef={mapRef}/>}
+            {mapLoaded && <MapCircleScanner ref={mapScannerRef} mapRef={mapRef} coordinates={coordinates}
+                                            detectionRadius={detectionRadius}/>}
+            {mapLoaded && <MapZonesLayer zones={zones} mapRef={mapRef} coordinates={coordinates}
+                                         markerCoordinates={markerCoordinates} isAdmin={isAdmin}/>}
+            {mapLoaded && <MapPlayersLayer players={players} mapRef={mapRef} setClickedZone={setClickedZone}
+                                           setClickedPlayer={setClickedPlayer}/>}
+            {mapLoaded && isAdmin && <DraggableUser mapRef={mapRef} setMarkerCoordinates={setMarkerCoordinates}/>}
+
+            <ZoneActionModal zoneFeatures={clickedZone} setClickedZone={setClickedZone}
+                             setPointPopups={setPointPopups} currentBattle={currentBattle}/>
+            <PlayerActionModal playerFeatures={clickedPlayer} setClickedPlayer={setClickedPlayer}/>
+            <PointPopup pointPopups={pointPopups}/>
+
+            <DronesTimer/>
+            <LogoutButton/>
+
+            <BattleTimer currentBattle={currentBattle} setCurrentBattle={setCurrentBattle}/>
+
+            <OpenStreetmapCredits/>
         </>
     )
 }

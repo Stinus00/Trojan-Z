@@ -1,16 +1,18 @@
-import {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
+import {createRoot} from "react-dom/client";
 
+import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import * as turf from "@turf/turf";
 import {ZONECOLOR, ZONETYPE} from "../../../api/zones/enums";
+import ZoneActionModal from "./popups/ZoneActionModal";
+import _ from "lodash";
 
 // import '/imports/styling/PopupStyle.css'
 
-function MapZonesLayer({mapRef, zones}) {
+function MapZonesLayer({mapRef, zones, coordinates, markerCoordinates, isAdmin}) {
   const [isZonesLoaded, setIsZonesLoaded] = useState(false);
-
-  const popupLockedRef = useRef(null);
-  const hoveredFeatureIdRef = useRef(null);
+  const [geoJson, setGeoJson] = useState([])
 
   const map = mapRef.current
 
@@ -21,7 +23,7 @@ function MapZonesLayer({mapRef, zones}) {
 
       const zone = zones[id]
       const center = zone.lnglat.coordinates;
-      const options = {steps: 30, units: "meters", properties: {type: zone.type}};
+      const options = {steps: 30, units: "meters", properties: {type: zone.type, name: zone.name, zone}};
       const circle = turf.circle(center, zone.size, options);
 
       featureList.push(circle)
@@ -38,11 +40,10 @@ function MapZonesLayer({mapRef, zones}) {
       data: geojson
     });
 
-    console.log(map.getSource('zones')._options.data);
-
     mapRef.current.addLayer({
       id: 'outline',
       type: 'line',
+      slot: 'middle',
       source: 'zones',
       layout: {},
       paint: {
@@ -62,6 +63,7 @@ function MapZonesLayer({mapRef, zones}) {
     mapRef.current.addLayer({
       id: 'disinfection',
       type: 'fill',
+      slot: 'top',
       source: 'zones',
       layout: {},
       filter: ['==', ['get', 'type'], ZONETYPE.DISINFECTION],
@@ -73,6 +75,7 @@ function MapZonesLayer({mapRef, zones}) {
     map.addLayer({
       id: 'drop-off',
       type: 'fill',
+      slot: 'top',
       source: 'zones',
       filter: ['==', ['get', 'type'], ZONETYPE.DROPOFF],
       paint: {
@@ -80,10 +83,10 @@ function MapZonesLayer({mapRef, zones}) {
         'fill-opacity': 0.5
       }
     });
-
     map.addLayer({
       id: 'resupply',
       type: 'fill',
+      slot: 'top',
       source: 'zones',
       filter: ['==', ['get', 'type'], ZONETYPE.RESUPPLY],
       paint: {
@@ -94,135 +97,14 @@ function MapZonesLayer({mapRef, zones}) {
 
     console.log('Layers Added');
 
-    // const popup = new mapboxgl.Popup({
-    //   closeButton: false,
-    //   closeOnClick: false
-    // });
-    //
-    // map.on('mouseenter', 'players', (e) => {
-    //   map.getCanvas().style.cursor = 'pointer';
-    //
-    //   const feature = e.features ? e.features[0] : null;
-    //   if (!feature) return;
-    //
-    //   const featureId = feature.id;
-    //
-    //   hoveredFeatureIdRef.current = featureId;
-    //
-    //   map.setFeatureState(
-    //       { source: 'players', id: featureId },
-    //       { hover: true }
-    //   );
-    //
-    //   const coordinates = feature.geometry.coordinates.slice();
-    //   const _id = feature.properties._id;
-    //   const username = feature.properties.username;
-    //   const team = feature.properties.team;
-    //
-    //   popup
-    //       .setLngLat(coordinates)
-    //       .setHTML(getPopupHTML(_id, username, team))
-    //       .addTo(map);
-    // });
-    //
-    // console.log('Interaction Added MouseEnter');
-    //
-    // map.on('mouseleave', 'players', (e) => {
-    //   map.getCanvas().style.cursor = '';
-    //
-    //   const hoveredFeatureId = hoveredFeatureIdRef.current
-    //
-    //   map.setFeatureState(
-    //       { source: 'players', id: hoveredFeatureId },
-    //       { hover: false }
-    //   );
-    //
-    //   if (popupLockedRef.current !== hoveredFeatureId) {
-    //     popup.remove();
-    //     popupLockedRef.current = null;
-    //   }
-    //
-    //   hoveredFeatureIdRef.current = null
-    // });
-    //
-    // console.log('Interaction Added MouseLeave');
-    //
-    // map.on('click', 'players', (e) => {
-    //   const feature = e.features ? e.features[0] : null;
-    //   if (!feature) return;
-    //
-    //   const clickedId = feature.id;
-    //
-    //   if (popupLockedRef.current !== null) {
-    //     map.setFeatureState(
-    //         { source: 'players', id: popupLockedRef.current },
-    //         { selected: false }
-    //     );
-    //   }
-    //
-    //   popupLockedRef.current = clickedId;
-    //
-    //   map.setFeatureState(
-    //       { source: 'players', id: clickedId },
-    //       { selected: true }
-    //   );
-    //
-    //   const coordinates = feature.geometry.coordinates.slice();
-    //   const username = feature.properties.username;
-    //   const team = feature.properties.team;
-    //   const playerId = feature.properties._id;
-    //   const roundId = feature.properties.roundId;
-    //
-    //   console.warn(roundId)
-    //
-    //   setTimeout(() => {
-    //     const challengeBtn = document.getElementById('challenge-player-btn');
-    //     if (challengeBtn) {
-    //       console.log('Challenge Button ', challengeBtn);
-    //       challengeBtn.addEventListener('click', () => {
-    //         Meteor.call('challengePlayer', {roundId, targetId: playerId}, (err, res) => {
-    //           if (err) {
-    //             alert(`Challenge failed: ${err.reason}`);
-    //           } else {
-    //             alert(`Challenge sent to ${username}!`);
-    //           }
-    //         });
-    //       });
-    //     }
-    //   }, 100);
-    // });
-    //
-    // console.log('Interaction Added MouseClick');
-    //
-    // map.on('click', (e) => {
-    //   const features = map.queryRenderedFeatures(e.point, {
-    //     layers: ['players']
-    //   });
-    //
-    //   if (features.length === 0 && popupLockedRef.current !== null) {
-    //     popup.remove();
-    //     popupLockedRef.current = null;
-    //   }
-    // });
-    //
-    //
-    // console.log('Interaction Added MouseClick Map');
+    map.on('click', (e) => {
+      const features = map.queryRenderedFeatures(e.point, {
+        layers: ['disinfection', 'resupply', 'drop-off']
+      });
 
-    setIsZonesLoaded(true)
+      setIsZonesLoaded(true)
+    })
   }
-
-  // const getPopupHTML = (_id, username, team) => {
-  //   if(_id === Meteor.userId()
-  //       // || team === TEAMS.ZOMBIE || userInfo.team === TEAMS.SURVIVOR
-  //   ) {
-  //     return `<p><strong>${username}</strong></p>
-  //             <p>${team}</p>`
-  //   }
-  //
-  //   return `<p><strong>${username}</strong></p>
-  //           <p>${team}</p>
-  //           <button id="challenge-player-btn" class="challengeButton">Start Chase</button>`
-  // }
 
   const updateMapData = (geojson) => {
     console.log(geojson)
@@ -240,6 +122,8 @@ function MapZonesLayer({mapRef, zones}) {
     {
       geojson = zoneFeatureCollection(zones);
 
+      setGeoJson(geojson)
+
       if(map == null) return;
 
       if (map.getSource('zones')) {
@@ -252,6 +136,46 @@ function MapZonesLayer({mapRef, zones}) {
       }
     }
   }, [zones, isZonesLoaded]);
+
+  function checkPointInZones() {
+    if(!map)
+      return
+    const features = map.queryRenderedFeatures({
+      layers: ['disinfection', 'resupply', 'drop-off'] });
+    if(geoJson)
+    {
+      for (const key in features) {
+        const feature = features[key]
+
+        let inside
+
+        console.log('admin', isAdmin);
+
+        if(isAdmin)
+          inside = turf.booleanPointInPolygon(markerCoordinates, feature)
+        else
+          inside = turf.booleanPointInPolygon(coordinates, feature);
+
+        if (inside) {
+          map.setFeatureState(
+              { source: 'zones', id: feature.id },
+              { active: true }
+          );
+        }
+        else {
+          map.setFeatureState(
+              { source: 'zones', id: feature.id },
+              { active: false }
+          )
+        }
+      }
+    }
+    return null;
+  }
+
+  useEffect(() => {
+    checkPointInZones()
+  }, [coordinates, markerCoordinates]);
 
   return null;
 }

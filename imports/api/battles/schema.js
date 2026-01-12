@@ -21,6 +21,9 @@ export const BattlesSchema = new SimpleSchema({
         type: Date,
         optional: true
     },
+    infectedWinTime: {
+        type: Date,
+    },
     // modifier: {
     //
     // },
@@ -28,6 +31,9 @@ export const BattlesSchema = new SimpleSchema({
         type: BATTLESTATUS,
         defaultValue: BATTLESTATUS.PENDING,
         optional: true
+    },
+    dronesUsedInfected: {
+        type: Number
     },
     createdAt: {
         type: Date,

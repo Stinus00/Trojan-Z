@@ -6,6 +6,14 @@ export const BATTLESTATUS = Object.freeze({
     ENDED: 'ended'
 });
 
+export const BATTLESTATUSCOLOR = Object.freeze({
+    NONE: 'text-base-content/50',
+    PENDING: 'badge-accent',
+    ONGOING: 'badge-secondary',
+    FORFEIT: 'badge-warning',
+    ENDED: 'badge-error'
+});
+
 export const TEAMS = Object.freeze({
     NONE: 'none',
     SURVIVOR: 'survivor',

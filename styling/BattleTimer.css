@@ -1,0 +1,20 @@
+.circle-background
+{
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background-color: white;
+    z-index: 0;
+}
+
+.timer
+{
+    justify-content: center;
+    align-content: center;
+    text-align: center;
+}
+
+.time
+{
+    font-size: 32px;
+}

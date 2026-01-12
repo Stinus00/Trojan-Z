@@ -1,12 +1,17 @@
-import { Meteor } from 'meteor/meteor';
-import { check } from 'meteor/check';
-import { PlayersCollection } from './collection';
-import { Roles } from 'meteor/roles'
+import {Meteor} from 'meteor/meteor';
+import {check} from 'meteor/check';
+import {PlayersCollection} from './collection';
+import {Roles} from 'meteor/roles'
+import {ROLES} from "../accounts/enums";
+import {DronesCollection} from "../drones/collection";
+import {adminOnly} from "../accounts/methods";
 
 const metersToRadian = (meters) => meters / 6378137;
 
 Meteor.methods({
     async getPlayers(page = 1, limit = 10) {
+
+        await adminOnly()
 
         check(page, Number);
         check(limit, Number);
@@ -44,26 +49,37 @@ Meteor.methods({
 
         return {playersPromise, total};
     },
-
     async getPlayerById(playerId = this.userId) {
 
-        const existing = await PlayersCollection.findOneAsync({
+        const player = await PlayersCollection.findOneAsync({
             _id: playerId
         })
+        const playerDrone = await  DronesCollection.findOneAsync({
+            playerId
+        })
 
-        console.log(existing);
+        const combined = { ...player, drone: playerDrone }
 
-        return await existing;
+        console.log(combined);
+
+        return combined;
     },
 
     async getNearbyPlayerPositions(ids) {
         check(ids, [String]);
-        return PlayersCollection.find(
+        console.log("ids:", ids)
+
+        const players = await PlayersCollection.find(
             { _id: { $in: ids } },
             { fields: { _id: 1, lnglat: 1 } }
-        ).fetch();
-    },
+        ).fetch()
+        const drones = await DronesCollection.find().fetch();
 
+        return players.map(player => ({
+            ...player,
+            drone: drones.find(d => d.playerId === player._id) || null
+        }));
+    },
     async getNearbyPlayersLargeArea(coordinates, radiusInMeters){
 
         console.log("--- Coordinates: ", coordinates);
@@ -82,7 +98,15 @@ Meteor.methods({
             fields: { _id: 1, name: 1, lnglat: 1, team: 1, roundId: 1 }
         });
 
-        return await cursor.toArray();
+        const drones = await DronesCollection.find().fetch();
+        const players = await cursor.toArray();
+
+        console.log(drones)
+
+        return players.map(player => ({
+            ...player,
+            drone: drones.find(d => d.playerId === player._id) || null
+        }));
     },
 
     async updatePlayerLnglat([lng, lat]) {
@@ -106,8 +130,48 @@ Meteor.methods({
 
         console.log([lng, lat])
     },
+    async updateRolesPlayer(playerId, updatedRoles) {
+        await adminOnly()
+
+        const allRoles = []
+        const roleKeys = Object.keys(ROLES)
+        for (let i = 0; i < roleKeys.length; i++) {
+            allRoles.push(ROLES[roleKeys[i]])
+        }
+
+        await Roles.removeUsersFromRolesAsync(playerId, allRoles)
+        await Roles.addUsersToRolesAsync(playerId, updatedRoles);
+    },
+    async addPointsPlayer(playerId, amount) {
+        await PlayersCollection.updateAsync(
+            { _id: playerId },
+            { $inc: { points: amount } }
+        );
+    },
+
+    async checkLastVisitTodayTime(playerId) {
+        const existing = await PlayersCollection.findOneAsync({
+            _id: playerId
+        }, {
+            fields: { _id: 1, lastVisited: 1 }
+        })
+
+        console.log('lastVisited', existing)
+
+        const last = existing.lastVisited
+
+        return !!(last && isToday(last));
+    },
+    async setLastVisitTime(playerId) {
+        await PlayersCollection.updateAsync(
+            { _id: playerId },
+            { $set: { lastVisited: new Date() } }
+        );
+    },
 
     async setRoleAllPlayers() {
+        await adminOnly()
+
         const players = await PlayersCollection.find().fetch()
 
         const playersWithRoles = await Promise.all(
@@ -128,7 +192,27 @@ Meteor.methods({
     },
 
     async deletePlayer(playerId) {
+        await adminOnly()
+
         PlayersCollection.removeAsync({ _id: playerId })
         Meteor.users.removeAsync({_id: playerId})
     },
 });
+
+function isToday(date) {
+    const now = new Date()
+    const previous = new Date(date)
+
+    const nowString = convertToDate(now)
+    const previousString = convertToDate(previous)
+
+    return nowString === previousString;
+
+}
+function convertToDate(date) {
+    const day = date.getDate()
+    const month = date.getMonth()
+    const year = date.getFullYear()
+
+    return `${year}-${month}-${day}`
+}
