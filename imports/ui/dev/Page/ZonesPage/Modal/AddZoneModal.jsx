@@ -1,11 +1,11 @@
 import React, {useRef, useState, useEffect} from "react";
 import {ZONETYPE} from "../../../../../api/zones/enums";
-import MapZoneModal from "./MapZoneModal";
 import MapZone from "./MapZone";
 
 const AddZoneModal = ({openAddZoneModal, setOpenAddZoneModal, getZones}) => {
 
     const [name, setName] = useState("")
+    const [location, setLocation] = useState("")
     const [type, setType] = useState("none")
     const [size, setSize] = useState(30)
     const [lngLat, setLngLat] = useState(null)
@@ -30,6 +30,7 @@ const AddZoneModal = ({openAddZoneModal, setOpenAddZoneModal, getZones}) => {
             topModal.current?.scrollIntoView({block:'nearest'})
 
             console.log(lngLat)
+            console.log(openAddZoneModal)
         }
     }, [openAddZoneModal]);
 
@@ -41,7 +42,8 @@ const AddZoneModal = ({openAddZoneModal, setOpenAddZoneModal, getZones}) => {
             {   name,
                 coordinates: [lngLat.lng,lngLat.lat],
                 type,
-                size
+                size,
+                location
             }
 
         Meteor.call('addZone', details)
@@ -90,6 +92,17 @@ const AddZoneModal = ({openAddZoneModal, setOpenAddZoneModal, getZones}) => {
             </fieldset>
 
             <fieldset className="fieldset">
+                <legend className="fieldset-legend">Location</legend>
+                <input type="text" placeholder="Type here"
+                       className="input validator"
+                       minLength='1'
+                       required
+                       value={location}
+                       onChange={(e) => setLocation(e.target.value)}
+                />
+            </fieldset>
+
+            <fieldset className="fieldset">
                 <legend className="fieldset-legend">Types</legend>
                 <select defaultValue={type} className="select"
                         required
@@ -116,7 +129,7 @@ const AddZoneModal = ({openAddZoneModal, setOpenAddZoneModal, getZones}) => {
 
             <MapZone lngLat={lngLat} setLngLat={setLngLat}
                      type={selectedTypeRef} radius={radiusRef}
-                     openAddZoneModal={openAddZoneModal}
+                     openModal={openAddZoneModal}
             />
 
             <fieldset className="fieldset">

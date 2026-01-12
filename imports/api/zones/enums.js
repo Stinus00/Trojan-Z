@@ -8,8 +8,8 @@ export const ZONETYPE = Object.freeze({
 export const ZONECOLOR = Object.freeze({
     NONE: '#252525',
     DISINFECTION: '#097e09',
-    RESUPPLY: '#f00',
-    DROPOFF: '#00f'
+    RESUPPLY: '#00f',
+    DROPOFF: '#d88947'
 });
 
 export const ZONEICON = Object.freeze({

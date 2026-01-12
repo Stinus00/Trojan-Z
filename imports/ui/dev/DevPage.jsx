@@ -4,12 +4,11 @@ import MapPlayersLayer from "../map/layers/MapPlayersLayer";
 import PlayersPage from "./Page/PlayersPage";
 import ZonesPage from "./Page/ZonesPage";
 import ItemsPage from "./Page/ItemsPage";
+import BattlesPage from "./Page/BattlesPage";
 
 const DevPage = () => {
 
-    const [players, setPlayers] = useState(null);
-
-
+    const [resize, setResize] = useState(false)
 
     return (
         <>
@@ -20,17 +19,21 @@ const DevPage = () => {
                         <PlayersPage />
                     </div>
 
-                <input type="radio" name="my_tabs_2" className="tab text-xl" aria-label="Zones"/>
+                <input type="radio" name="my_tabs_2" className="tab text-xl" aria-label="Zones" onClick={() => setResize(true)}/>
                     <div className="tab-content border-base-300 bg-base-100 p-10">
-                        <ZonesPage />
+                        <ZonesPage resize={resize} />
                     </div>
 
                 <input type="radio" name="my_tabs_2" className="tab text-xl" aria-label="Items"/>
                     <div className="tab-content border-base-300 bg-base-100 p-10">
                         <ItemsPage />
                     </div>
-            </div>
 
+                <input type="radio" name="my_tabs_2" className="tab text-xl" aria-label="Battles"/>
+                    <div className="tab-content border-base-300 bg-base-100 p-10">
+                        <BattlesPage />
+                    </div>
+            </div>
         </>
     )
 

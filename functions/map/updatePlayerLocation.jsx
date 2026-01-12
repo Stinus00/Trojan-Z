@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react'
 import _ from "lodash";
 
-export function updatePlayerLocation(setCoordinates, mapLoaded) {
+export function updatePlayerLocation(setCoordinates, timeout) {
     let lastSent = null;
 
     useEffect(() => {
@@ -29,7 +29,7 @@ export function updatePlayerLocation(setCoordinates, mapLoaded) {
         }
         updateCoordinates()
 
-        const interval = setInterval(updateCoordinates, 10_000);
+        const interval = setInterval(updateCoordinates, timeout);
         console.log(interval)
         return () => clearInterval(interval);
     }, []);

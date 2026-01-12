@@ -1,0 +1,66 @@
+.zone-button-wrapper {
+    display: inline-block;
+    position: relative;
+}
+
+/* ===== DESKTOP TOOLTIP ===== */
+.zone-popup {
+    position: absolute;
+    top: 110%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    max-width: 400px;
+}
+
+/* Tooltip box */
+.zone-popup-content {
+    background: #333;
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 6px;
+    position: relative;
+}
+
+/* Arrow */
+.zone-popup-content::after {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-75%);
+    border-width: 7px;
+    border-style: solid;
+    border-color: transparent transparent #333 transparent;
+}
+
+/* ===== MOBILE CENTERED MODAL ===== */
+@media (max-width: 768px) {
+    .zone-popup {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        /*background: rgba(0, 0, 0, 0.4);*/
+        left:50%;
+        max-width: 100%;
+    }
+
+    .zone-popup-content {
+        max-width: 150%;
+        white-space: wrap;
+    }
+
+    /* Hide arrow on mobile */
+    .zone-popup-content::after {
+        content: "";
+        position: absolute;
+        bottom: 100%;
+        left: 10%;
+        /*transform: translateX(-75%);*/
+        border-width: 7px;
+        border-style: solid;
+        border-color: transparent transparent #333 transparent;
+    }
+}

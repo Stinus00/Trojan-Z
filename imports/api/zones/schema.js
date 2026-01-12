@@ -21,6 +21,9 @@ export const ZoneSchema = new SimpleSchema({
     lnglat: {
         type: GeoJSONPointSchema
     },
+    location: {
+        type: String
+    },
     size: {
         type: SimpleSchema.Integer,
         defaultValue: 200,
