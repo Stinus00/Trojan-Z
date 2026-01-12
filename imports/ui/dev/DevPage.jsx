@@ -29,7 +29,7 @@ const DevPage = () => {
                         <ItemsPage />
                     </div>
 
-                <input type="radio" name="my_tabs_2" className="tab text-xl" aria-label="Battles"/>
+                <input type="radio" name="my_tabs_2" className="tab text-xl" aria-label="Attacks"/>
                     <div className="tab-content border-base-300 bg-base-100 p-10">
                         <BattlesPage />
                     </div>

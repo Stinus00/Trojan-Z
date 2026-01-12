@@ -24,6 +24,7 @@ import DronesTimer from "./ui/DronesTimer";
 import LogoutButton from "./ui/LogoutButton";
 import {BattleTimer} from "./ui/BattleTimer";
 import OpenStreetmapCredits from "./ui/OpenStreetmapCredits";
+import AdminPageButton from "./ui/AdminPageButton";
 
 export const MapboxMap = ({isAdmin}) => {
     mapboxgl.accessToken = Meteor.settings.public.mapbox_key;
@@ -237,7 +238,7 @@ export const MapboxMap = ({isAdmin}) => {
                                          markerCoordinates={markerCoordinates} isAdmin={isAdmin}/>}
             {mapLoaded && <MapPlayersLayer players={players} mapRef={mapRef} setClickedZone={setClickedZone}
                                            setClickedPlayer={setClickedPlayer}/>}
-            {mapLoaded && isAdmin && <DraggableUser mapRef={mapRef} setMarkerCoordinates={setMarkerCoordinates}/>}
+            {isAdmin && <DraggableUser mapRef={mapRef} setMarkerCoordinates={setMarkerCoordinates}/>}
 
             <ZoneActionModal zoneFeatures={clickedZone} setClickedZone={setClickedZone}
                              setPointPopups={setPointPopups} currentBattle={currentBattle}/>
@@ -246,6 +247,7 @@ export const MapboxMap = ({isAdmin}) => {
 
             <DronesTimer/>
             <LogoutButton/>
+            {isAdmin && <AdminPageButton/>}
 
             <BattleTimer currentBattle={currentBattle} setCurrentBattle={setCurrentBattle}/>
 

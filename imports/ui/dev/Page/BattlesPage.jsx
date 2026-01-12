@@ -122,8 +122,8 @@ const BattlesPage = () => {
                     {battlesWithUsers !== [] && battlesWithUsers.map((battle) => (
                             <tr className="hover:bg-base-300" key={battle._id}>
                                 <th>{battle._id}</th>
-                                <td>{battle.challenger.username}</td>
-                                <td>{battle.target.username}</td>
+                                <td>{battle.challenger ? battle.challenger.username : 'null'}</td>
+                                <td>{battle.target ? battle.target.username : 'null'}</td>
                                 <td>
                                     <div className={`badge badge-outline badge-soft ${getStatusColor(battle.status)}`}>
                                         {battle.status}

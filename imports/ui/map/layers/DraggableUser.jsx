@@ -62,7 +62,7 @@ export const DraggableUser = ({mapRef, setMarkerCoordinates}) => {
     if(active)
         return (
             <>
-                <button className={"btn btn-primary absolute bottom-5 right-5"}
+                <button className={"btn btn-primary absolute bottom-10 right-5"}
                         onClick={clickFunction}
                 >
                     Return Marker
