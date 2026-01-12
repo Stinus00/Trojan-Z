@@ -6,4 +6,4 @@ To insert this Mapbox key create a new file in root called "settings.json", inse
   }
 }
 
-Run the application using npm run settings
+Run the application using "npm run settings"
