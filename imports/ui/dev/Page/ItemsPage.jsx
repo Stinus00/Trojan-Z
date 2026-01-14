@@ -33,8 +33,12 @@ const ItemsPage = () => {
                     {/* row 1 */}
                     <tr className="hover:bg-base-300">
                         <th>1</th>
-                        <td>Item 1</td>
-                        <td>Test</td>
+                        <td>Fake Item 1</td>
+                        <td>
+                            <div className={`badge badge-outline badge-soft badge-primary`}>
+                                Resupply
+                            </div>
+                        </td>
                         <th>
                             <button className="btn btn-ghost btn-xs">details</button>
                         </th>
@@ -42,16 +46,28 @@ const ItemsPage = () => {
                     {/* row 2 */}
                     <tr className="hover:bg-base-300">
                         <th>2</th>
-                        <td>Hart Hagerty</td>
-                        <td>Desktop Support Technician</td>
-                        <td>Purple</td>
+                        <td>Fake Item 2</td>
+                        <td>
+                            <div className={`badge badge-outline badge-soft badge-primary`}>
+                                Resupply
+                            </div>
+                        </td>
+                        <th>
+                            <button className="btn btn-ghost btn-xs">details</button>
+                        </th>
                     </tr>
                     {/* row 3 */}
                     <tr className="hover:bg-base-300">
                         <th>3</th>
-                        <td>Brice Swyre</td>
-                        <td>Tax Accountant</td>
-                        <td>Red</td>
+                        <td>Fake Item 3</td>
+                        <td>
+                            <div className={`badge badge-outline badge-soft badge-primary`}>
+                                Resupply
+                            </div>
+                        </td>
+                        <th>
+                            <button className="btn btn-ghost btn-xs">details</button>
+                        </th>
                     </tr>
                     </tbody>
                 </table>
