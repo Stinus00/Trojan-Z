@@ -1,8 +1,9 @@
 import {deleteButton, editButton} from "../../buttons/actionButtons";
 import React, {useState} from "react";
-import {ZONETYPE} from "../../../../api/zones/enums";
+import {ZONETYPE} from "/imports/api/zones/enums";
+import '/styling/ZonesList.css'
 
-const ZonesTable = ({zones, editZone, deleteZone, flyToZone, sort, setSort, setOpenAddZoneModal, setHoveredZone}) => {
+const ZonesTable = ({zones, editZone, deleteZone, flyToZone, sort, setSort, setOpenAddZoneModal, setHoveredZone, itemRefs, highlightedItemId}) => {
     const badgeColor = (zonetype) => {
         switch(zonetype) {
             case ZONETYPE.DISINFECTION:
@@ -78,9 +79,10 @@ const ZonesTable = ({zones, editZone, deleteZone, flyToZone, sort, setSort, setO
                 </thead>
                 <tbody>
                 {zones !== [] && zones.map((zone) => (
-                        <tr className="hover:bg-base-300 h-full" key={zone._id}
+                        <tr className={`${highlightedItemId === zone._id ? 'highlightItem' : ''} hover:bg-base-300 h-full`} key={zone._id}
+                            ref={(el) => (itemRefs.current[zone._id] = el)}
                             onMouseEnter={() => setHoveredZone(zone)} onDoubleClick={() => flyToZone(zone.lnglat.coordinates)}>
-                            <td className="whitespace-nowrap left-0 bg-base-100">{zone.name}</td>
+                            <td className="whitespace-nowrap left-0">{zone.name}</td>
                             <td>
                                 <div className={"badge badge-outline badge-soft " + badgeColor(zone.type)}>
                                     {zone.type}</div>

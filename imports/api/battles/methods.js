@@ -156,7 +156,7 @@ Meteor.methods({
             await DronesCollection.updateAsync({
                 playerId: this.userId
             }, {
-                $set: { droneAmount: returnDronesAmount }
+                $set: { droneCount: returnDronesAmount }
             })
         }
 
@@ -203,14 +203,14 @@ Meteor.methods({
             playerId: survivorId
         }, {
             fields: {
-                droneAmount: 1
+                droneCount: 1
             }
         })
 
         // Get amount of drones lost and remove them from total
         const endTime = new Date()
-        const dronesLost = getDronesLost(battle.startTime, endTime, battle.infectedWinTime, survivor.droneAmount)
-        const newDroneAmount = survivor.droneAmount - dronesLost
+        const dronesLost = getDronesLost(battle.startTime, endTime, battle.infectedWinTime, survivor.droneCount)
+        const newDroneAmount = survivor.droneCount - dronesLost
 
         // Update both documents
         await BattlesCollection.updateAsync({
@@ -223,7 +223,7 @@ Meteor.methods({
         })
         await DronesCollection.updateAsync({
             playerId: survivorId
-        }, { $set: { droneAmount: newDroneAmount }})
+        }, { $set: { droneCount: newDroneAmount }})
 
         return dronesLost
     },
@@ -251,13 +251,13 @@ Meteor.methods({
             playerId: survivorId
         }, {
             fields: {
-                droneAmount: 1,
+                droneCount: 1,
             }
         })
         // const infected = await
 
         // Give reward to Infected
-        const { returnDronesAmount, points } = calculateRewardInfected(survivor.droneAmount, battle.dronesUsedInfected)
+        const { returnDronesAmount, points } = calculateRewardInfected(survivor.droneCount, battle.dronesUsedInfected)
 
         // Update documents
         // // Set Winner
@@ -274,11 +274,11 @@ Meteor.methods({
         // // Set survivor drones to startingDronesInfected to prepare to become an Infected
         await DronesCollection.updateAsync({
             playerId: survivorId
-        }, { $set: { droneAmount: startingDronesInfected }})
+        }, { $set: { droneCount: startingDronesInfected }})
         // // Add drones back from winning challenge
         await DronesCollection.updateAsync({
             playerId: battle.challengerId
-        }, { $inc: { droneAmount: returnDronesAmount }})
+        }, { $inc: { droneCount: returnDronesAmount }})
 
         // Update Players
         // // Set survivor to Zombie

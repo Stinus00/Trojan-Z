@@ -5,7 +5,7 @@ import checkBeforProceedMap from "../../../../../functions/map/checkBeforeProcce
 import MapZonesLayer from "../../../map/layers/MapZonesLayer";
 import {ZONECOLOR} from "../../../../api/zones/enums";
 
-const ZonesShowcase = ({zones, hoveredZone, resize, flyCoords}) => {
+const ZonesShowcase = ({zones, hoveredZone, resize, flyCoords, zoneClick}) => {
     mapboxgl.accessToken = Meteor.settings.public.mapbox_key;
 
     let start = true;
@@ -38,6 +38,30 @@ const ZonesShowcase = ({zones, hoveredZone, resize, flyCoords}) => {
         mapRef.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
 
         console.log("NavControl Added");
+
+        mapRef.current.on('click', (e) => {
+            const features = mapRef.current.queryRenderedFeatures(e.point, {
+                layers: ['disinfection', 'resupply', 'drop-off']
+            });
+
+            if (!features.length) return;
+
+            const feature = features[0];
+
+            const zone = feature.properties.zone
+            const zoneId = JSON.parse(zone)._id
+            zoneClick(zoneId)
+
+            // openZoneModal(feature.properties.zone, feature.state.active)
+            console.log(zoneId)
+            mapRef.current.setFeatureState(
+                {source: 'zones', id: feature.id},
+            );
+
+            console.log('Clicked feature:', feature);
+        });
+
+        console.log('On Click Added');
 
         mapRef.current.on('load', () => {
             mapRef.current.resize();

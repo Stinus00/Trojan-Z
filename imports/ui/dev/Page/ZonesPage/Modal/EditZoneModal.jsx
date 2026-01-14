@@ -64,8 +64,8 @@ const EditZoneModal = ({zone, openEditZoneModal, setOpenEditZoneModal, getZones}
         console.log(zone)
 
         setId(zone._id)
-
         setName(zone.name)
+        setLocation(zone.location)
 
         const lnglatCoords = {lng: zone.lnglat.coordinates[0], lat:zone.lnglat.coordinates[1]}
         setLngLat(lnglatCoords)
@@ -132,14 +132,14 @@ const EditZoneModal = ({zone, openEditZoneModal, setOpenEditZoneModal, getZones}
                     type="number"
                     className="input validator"
                     required
-                    placeholder="Type a number between 20 and 100"
+                    placeholder="Type a number between 20 and 200"
                     min="20"
-                    max="100"
-                    title="Must be between be 20 and 100"
+                    max="200"
+                    title="Must be between be 20 and 200"
                     value={size}
                     onChange={(e) => changeSize(Number(e.target.value))}
                 />
-                <p className="validator-hint">Must be between be 20 and 100</p>
+                <p className="validator-hint">Must be between be 20 and 200</p>
             </fieldset>
 
             <MapZone lngLat={lngLat} setLngLat={setLngLat}

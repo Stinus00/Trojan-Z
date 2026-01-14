@@ -27,6 +27,9 @@ const ZonesPage = ({resize}) => {
         dir: 1
     });
 
+    const itemRefs = useRef({});
+    const [highlightedItemId, setHighlightedItemId] = useState()
+
     useEffect(() => {
         getZones()
     }, [page, amountPerPage, sort]);
@@ -61,10 +64,45 @@ const ZonesPage = ({resize}) => {
         setAmountPerPage(number)
     }
 
+    // Fly to a zone when item is double clicked
     function flyToZone(coords) {
         setFlyCoords(coords)
         setTimeout(() => setFlyCoords([]), 100)
     }
+
+    // Do something when clicked on zone
+    const zoneClick = (id) => {
+        if(!itemRefs.current[id])
+            return
+
+        console.log('Zone Clicked')
+
+        itemRefs.current[id]?.scrollIntoView({
+            behavior: "auto",
+            block: "center",
+        });
+
+        let headerHeight = 50;
+        let scrolledY = window.scrollY;
+
+        if(scrolledY){
+            window.scroll(0, scrolledY - headerHeight);
+        }
+
+        highlightRow(id)
+    };
+
+    // Highlight row when clicked on zone.
+    const highlightRow = (id) => {
+        setHighlightedItemId(id);
+
+        console.log('setHighlighted Id', id)
+
+        // remove highlight after 2 seconds
+        setTimeout(() => {
+            setHighlightedItemId((current) => (current === id ? null : current));
+        }, 2000);
+    };
 
     return (
         <>
@@ -75,9 +113,12 @@ const ZonesPage = ({resize}) => {
                             sort={sort} setSort={setSort}
                             setOpenAddZoneModal={setOpenAddZoneModal}
                             setHoveredZone={setHoveredZone}
+                            itemRefs={itemRefs}
+                            highlightedItemId={highlightedItemId}
                 />
                 <div className="divider divider-horizontal"/>
-                <ZonesShowcase zones={zones} hoveredZone={hoveredZone} resize={resize} flyCoords={flyCoords}/>
+                <ZonesShowcase zones={zones} hoveredZone={hoveredZone} resize={resize} flyCoords={flyCoords}
+                               itemRefs={itemRefs} zoneClick={zoneClick}/>
             </div>
             <br/>
             <div className="md:flex">

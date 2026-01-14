@@ -1,0 +1,14 @@
+thead {
+    scroll-margin-top: 5rem; /* whatever is a nice number that gets you past the header */
+    /* safari specific */
+    scroll-snap-margin-top: 5rem;
+}
+
+tr.highlightItem {
+    animation: pulse 2s ease;
+}
+
+@keyframes pulse {
+    0% { background-color: #ffe58f; }
+    100% { background-color: transparent; }
+}
