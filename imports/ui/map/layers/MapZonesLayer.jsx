@@ -33,76 +33,77 @@ function MapZonesLayer({mapRef, zones, coordinates, markerCoordinates, isAdmin})
   };
 
   const createMapData = (geojson) => {
-
-    map.addSource('zones', {
-      type: 'geojson',
-      generateId: true,
-      data: geojson
-    });
-
-    mapRef.current.addLayer({
-      id: 'outline',
-      type: 'line',
-      slot: 'middle',
-      source: 'zones',
-      layout: {},
-      paint: {
-        'line-color':
-            ['match',
-              ['get', 'type'],
-              ZONETYPE.NONE, ZONECOLOR.NONE,
-              ZONETYPE.DISINFECTION, ZONECOLOR.DISINFECTION,
-              ZONETYPE.RESUPPLY, ZONECOLOR.RESUPPLY,
-              ZONETYPE.DROPOFF, ZONECOLOR.DROPOFF,
-              '#fff']
-        ,
-        'line-width': 2
-      }
-    });
-
-    mapRef.current.addLayer({
-      id: 'disinfection',
-      type: 'fill',
-      slot: 'top',
-      source: 'zones',
-      layout: {},
-      filter: ['==', ['get', 'type'], ZONETYPE.DISINFECTION],
-      paint: {
-        'fill-color': ZONECOLOR.DISINFECTION,
-        'fill-opacity': 0.5
-      }
-    });
-    map.addLayer({
-      id: 'drop-off',
-      type: 'fill',
-      slot: 'top',
-      source: 'zones',
-      filter: ['==', ['get', 'type'], ZONETYPE.DROPOFF],
-      paint: {
-        'fill-color': ZONECOLOR.DROPOFF,
-        'fill-opacity': 0.5
-      }
-    });
-    map.addLayer({
-      id: 'resupply',
-      type: 'fill',
-      slot: 'top',
-      source: 'zones',
-      filter: ['==', ['get', 'type'], ZONETYPE.RESUPPLY],
-      paint: {
-        'fill-color': ZONECOLOR.RESUPPLY,
-        'fill-opacity': 0.5
-      }
-    });
-
-    console.log('Layers Added');
-
-    map.on('click', (e) => {
-      const features = map.queryRenderedFeatures(e.point, {
-        layers: ['disinfection', 'resupply', 'drop-off']
+    map.on('load', function() {
+      map.addSource('zones', {
+        type: 'geojson',
+        generateId: true,
+        data: geojson
       });
 
-      setIsZonesLoaded(true)
+      mapRef.current.addLayer({
+        id: 'outline',
+        type: 'line',
+        slot: 'middle',
+        source: 'zones',
+        layout: {},
+        paint: {
+          'line-color':
+              ['match',
+                ['get', 'type'],
+                ZONETYPE.NONE, ZONECOLOR.NONE,
+                ZONETYPE.DISINFECTION, ZONECOLOR.DISINFECTION,
+                ZONETYPE.RESUPPLY, ZONECOLOR.RESUPPLY,
+                ZONETYPE.DROPOFF, ZONECOLOR.DROPOFF,
+                '#fff']
+          ,
+          'line-width': 2
+        }
+      });
+
+      mapRef.current.addLayer({
+        id: 'disinfection',
+        type: 'fill',
+        slot: 'top',
+        source: 'zones',
+        layout: {},
+        filter: ['==', ['get', 'type'], ZONETYPE.DISINFECTION],
+        paint: {
+          'fill-color': ZONECOLOR.DISINFECTION,
+          'fill-opacity': 0.5
+        }
+      });
+      map.addLayer({
+        id: 'drop-off',
+        type: 'fill',
+        slot: 'top',
+        source: 'zones',
+        filter: ['==', ['get', 'type'], ZONETYPE.DROPOFF],
+        paint: {
+          'fill-color': ZONECOLOR.DROPOFF,
+          'fill-opacity': 0.5
+        }
+      });
+      map.addLayer({
+        id: 'resupply',
+        type: 'fill',
+        slot: 'top',
+        source: 'zones',
+        filter: ['==', ['get', 'type'], ZONETYPE.RESUPPLY],
+        paint: {
+          'fill-color': ZONECOLOR.RESUPPLY,
+          'fill-opacity': 0.5
+        }
+      });
+
+      console.log('Layers Added');
+
+      map.on('click', (e) => {
+        const features = map.queryRenderedFeatures(e.point, {
+          layers: ['disinfection', 'resupply', 'drop-off']
+        });
+
+        setIsZonesLoaded(true)
+      })
     })
   }
 

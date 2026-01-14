@@ -10,7 +10,7 @@ const errorSample = new Object({
     errorString: ''
 })
 
-export const LoginForm = () => {
+export const LoginForm = ({userChanged}) => {
 
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
@@ -50,6 +50,8 @@ export const LoginForm = () => {
                         console.log('login result', result)
 
                         localStorage.setItem('userInfo', JSON.stringify(storeUser));
+
+                        userChanged()
                     }
                 })
 

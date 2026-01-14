@@ -14,20 +14,28 @@ import TestFetchOpenStreetMapAPI from "./dev/Page/TestFetchOpenStreetMapAPI";
 export const App = () => {
 
     const [isAdmin, setIsAdmin] = useState(false)
-    Meteor.call('roles.isAdmin', (err, res) => {
-        if(err)
-            console.error(err)
-        else
-        {
-            setIsAdmin(res)
-            console.log(res)
-        }
-    });
+
+    useEffect(() => {
+        userChanged()
+    }, []);
+
+    function userChanged() {
+        Meteor.call('roles.isAdmin', (err, res) => {
+            if(err)
+                console.error(err)
+            else
+            {
+                setIsAdmin(res)
+                console.log(res)
+            }
+        });
+    }
+
 
     return (
         <BrowserRouter>
             <Routes>
-                <Route path="/" element={<LoginForm/>}/>
+                <Route path="/" element={<LoginForm userChanged={userChanged}/>}/>
                 <Route path="/signup" element={<SignupForm/>}/>
                 <Route path="/info" element={<Info/>}/>
                 <Route path="/map" element={<MapboxMap isAdmin={isAdmin}/>}/>

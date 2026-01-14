@@ -83,7 +83,7 @@ export const MapboxMap = ({isAdmin}) => {
             },
             {
                 enableHighAccuracy: true,
-                maximumAge: 0
+                maximumAge: 1000
             }
         )
     }
