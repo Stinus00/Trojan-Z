@@ -5,6 +5,8 @@ export function updatePlayerLocation(setCoordinates, timeout) {
     let lastSent = null;
 
     useEffect(() => {
+        if (!navigator.geolocation) return;
+
         const updateCoordinates = () => {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
@@ -23,7 +25,8 @@ export function updatePlayerLocation(setCoordinates, timeout) {
                 },
                 {
                     enableHighAccuracy: true,
-                    maximumAge: 0
+                    maximumAge: 0,
+                    timeout: 10000
                 }
             )
         }

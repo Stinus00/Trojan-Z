@@ -70,6 +70,7 @@ export const MapboxMap = ({isAdmin}) => {
     });
 
     function getLngLat() {
+        if (!navigator.geolocation) return;
 
         navigator.geolocation.getCurrentPosition(
             (position) => {
@@ -83,7 +84,8 @@ export const MapboxMap = ({isAdmin}) => {
             },
             {
                 enableHighAccuracy: true,
-                maximumAge: 1000
+                maximumAge: 0,
+                timeout: 10000
             }
         )
     }
@@ -237,7 +239,7 @@ export const MapboxMap = ({isAdmin}) => {
                                          markerCoordinates={markerCoordinates} isAdmin={isAdmin}/>}
             {mapLoaded && <MapPlayersLayer players={players} mapRef={mapRef} setClickedZone={setClickedZone}
                                            setClickedPlayer={setClickedPlayer}/>}
-            {isAdmin && <DraggableUser mapRef={mapRef} setMarkerCoordinates={setMarkerCoordinates}/>}
+            {isAdmin && <DraggableUser mapRef={mapRef} coordinates={coordinates} setMarkerCoordinates={setMarkerCoordinates}/>}
 
             <ZoneActionModal zoneFeatures={clickedZone} setClickedZone={setClickedZone}
                              setPointPopups={setPointPopups} currentBattle={currentBattle}/>

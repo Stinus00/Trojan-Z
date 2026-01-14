@@ -30,101 +30,103 @@ function MapPlayersLayer({mapRef, players, setClickedZone, setClickedPlayer}) {
 
   const createMapData = (geojsonPlayers, geojsonDrones) => {
 
-    console.log(geojsonPlayers)
+    // mapRef.current.on('load', function() {
+      console.log(geojsonPlayers)
 
-    map.addSource('players', {
-      type: 'geojson',
-      generateId: true,
-      data: geojsonPlayers
-    });
+      map.addSource('players', {
+        type: 'geojson',
+        generateId: true,
+        data: geojsonPlayers
+      });
 
-    console.log(map.getSource('players')._options.data);
+      console.log(map.getSource('players')._options.data);
 
-    const normalTriangle = createTrianglePNG(64, TEAMCOLORS.ZOMBIE);
+      const normalTriangle = createTrianglePNG(64, TEAMCOLORS.ZOMBIE);
 
-    const hoverTriangle = createTrianglePNG(64, TEAMCOLORS.ZOMBIE, '#f00');
+      const hoverTriangle = createTrianglePNG(64, TEAMCOLORS.ZOMBIE, '#f00');
 
-    map.loadImage(
-        normalTriangle,
-        (err, image) => {
-        if (err) throw err;
-          map.addImage("triangle-marker", image);
-    });
+      map.loadImage(
+          normalTriangle,
+          (err, image) => {
+            if (err) throw err;
+            map.addImage("triangle-marker", image);
+          });
 
-    map.loadImage(
-        hoverTriangle,
-        (err, image) => {
-        if (err) throw err;
-          map.addImage("triangle-marker-hover", image);
-    });
+      map.loadImage(
+          hoverTriangle,
+          (err, image) => {
+            if (err) throw err;
+            map.addImage("triangle-marker-hover", image);
+          });
 
-    console.log("Added Triangle image");
+      console.log("Added Triangle image");
 
-    map.addLayer({
-      id: 'survivors',
-      type: 'circle',
-      slot: 'top',
-      source: 'players',
-      filter: ['==', ['get', 'team'], TEAMS.SURVIVOR],
-      paint: {
-        'circle-color': TEAMCOLORS.SURVIVOR,     // blue
-        'circle-radius': 8,
-        'circle-stroke-width': 6,
-        'circle-stroke-color': [
-          'case',
-          ['boolean', ['feature-state', 'hover'], false],
-          '#f00',   // red stroke when hovered
-          '#fff'    // white stroke otherwise
-        ],
-      }
-    });
+      map.addLayer({
+        id: 'survivors',
+        type: 'circle',
+        slot: 'top',
+        source: 'players',
+        filter: ['==', ['get', 'team'], TEAMS.SURVIVOR],
+        paint: {
+          'circle-color': TEAMCOLORS.SURVIVOR,     // blue
+          'circle-radius': 8,
+          'circle-stroke-width': 6,
+          'circle-stroke-color': [
+            'case',
+            ['boolean', ['feature-state', 'hover'], false],
+            '#f00',   // red stroke when hovered
+            '#fff'    // white stroke otherwise
+          ],
+        }
+      });
 
-    map.addLayer({
-      id: 'zombies',
-      type: 'symbol',
-      slot: 'top',
-      source: 'players',
-      filter: ['==', ['get', 'team'], TEAMS.ZOMBIE],
-      layout: {
-        "icon-image": "triangle-marker",
-        'icon-size': 0.4,
-        'icon-allow-overlap': true
-      }
-    });
+      map.addLayer({
+        id: 'zombies',
+        type: 'symbol',
+        slot: 'top',
+        source: 'players',
+        filter: ['==', ['get', 'team'], TEAMS.ZOMBIE],
+        layout: {
+          "icon-image": "triangle-marker",
+          'icon-size': 0.4,
+          'icon-allow-overlap': true
+        }
+      });
 
-    console.log('Player Layers Added');
+      console.log('Player Layers Added');
 
-    map.addSource('drones', {
-      type: 'geojson',
-      data: geojsonDrones,
-    });
+      map.addSource('drones', {
+        type: 'geojson',
+        data: geojsonDrones,
+      });
 
-    map.addLayer({
-      id: "survivor-drones",
-      type: "circle",
-      source: "drones",
-      filter: ['==', ['get', 'team'], TEAMS.SURVIVOR],
-      paint: {
-        'circle-color': TEAMCOLORS.SURVIVOR,
-        'circle-radius': 3,
-        'circle-stroke-width': 2,
-        'circle-stroke-color': '#fff'
-      }
-    });
+      map.addLayer({
+        id: "survivor-drones",
+        type: "circle",
+        source: "drones",
+        filter: ['==', ['get', 'team'], TEAMS.SURVIVOR],
+        paint: {
+          'circle-color': TEAMCOLORS.SURVIVOR,
+          'circle-radius': 3,
+          'circle-stroke-width': 2,
+          'circle-stroke-color': '#fff'
+        }
+      });
 
-    map.addLayer({
-      id: 'zombie-drones',
-      type: 'symbol',
-      source: 'drones',
-      filter: ['==', ['get', 'team'], TEAMS.ZOMBIE],
-      layout: {
-        "icon-image": "triangle-marker",
-        'icon-size': 0.15,
-        'icon-allow-overlap': true
-      }
-    });
+      map.addLayer({
+        id: 'zombie-drones',
+        type: 'symbol',
+        source: 'drones',
+        filter: ['==', ['get', 'team'], TEAMS.ZOMBIE],
+        layout: {
+          "icon-image": "triangle-marker",
+          'icon-size': 0.15,
+          'icon-allow-overlap': true
+        }
+      });
 
-    console.log('Drones Layers Added');
+      console.log('Drones Layers Added');
+    // })
 
     map.on('mouseenter', 'zombies', (e) => {
       map.setLayoutProperty('zombies', 'icon-image', 'triangle-marker-hover');

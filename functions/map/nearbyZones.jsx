@@ -51,7 +51,6 @@ export function nearbyZones(userId, coordinates, detectionRadius, setZones, mapL
             console.log('----- MAP REGIONAL ZONES -----')
             console.log(regionalZonesRef.current)
 
-            regionalZonesRef.current.map(item => console.log(item));
             const ids = regionalZonesRef.current.map(p => p._id);
             Meteor.call('getNearbyZonePositions', ids, (err, res) => {
                 if (err) {

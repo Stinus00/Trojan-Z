@@ -33,7 +33,7 @@ function MapZonesLayer({mapRef, zones, coordinates, markerCoordinates, isAdmin})
   };
 
   const createMapData = (geojson) => {
-    map.on('load', function() {
+    // mapRef.current.on('load', function() {
       map.addSource('zones', {
         type: 'geojson',
         generateId: true,
@@ -95,15 +95,14 @@ function MapZonesLayer({mapRef, zones, coordinates, markerCoordinates, isAdmin})
         }
       });
 
-      console.log('Layers Added');
+      console.log('Zones Layers Added');
+    // })
+    map.on('click', (e) => {
+      const features = map.queryRenderedFeatures(e.point, {
+        layers: ['disinfection', 'resupply', 'drop-off']
+      });
 
-      map.on('click', (e) => {
-        const features = map.queryRenderedFeatures(e.point, {
-          layers: ['disinfection', 'resupply', 'drop-off']
-        });
-
-        setIsZonesLoaded(true)
-      })
+      setIsZonesLoaded(true)
     })
   }
 
@@ -139,7 +138,7 @@ function MapZonesLayer({mapRef, zones, coordinates, markerCoordinates, isAdmin})
   }, [zones, isZonesLoaded]);
 
   function checkPointInZones() {
-    if(!map)
+    if(!mapRef.current)
       return
     const features = map.queryRenderedFeatures({
       layers: ['disinfection', 'resupply', 'drop-off'] });

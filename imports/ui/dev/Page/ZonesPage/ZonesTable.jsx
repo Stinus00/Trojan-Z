@@ -29,7 +29,7 @@ const ZonesTable = ({zones, editZone, deleteZone, flyToZone, sort, setSort, setO
                 {/* head */}
                 <thead>
                 <tr>
-                    <th className="whitespace-nowrap sticky left-0 bg-base-100">
+                    <th className="whitespace-nowrap left-0 bg-base-100">
                         <button className="btn btn-ghost" id={'name'} name={'name'}
                                 onClick={() => onFilter('name')}>
                             {sort.field === 'name' && filterSVG}
@@ -80,7 +80,7 @@ const ZonesTable = ({zones, editZone, deleteZone, flyToZone, sort, setSort, setO
                 {zones !== [] && zones.map((zone) => (
                         <tr className="hover:bg-base-300 h-full" key={zone._id}
                             onMouseEnter={() => setHoveredZone(zone)} onDoubleClick={() => flyToZone(zone.lnglat.coordinates)}>
-                            <th className="whitespace-nowrap sticky left-0 bg-base-100">{zone.name}</th>
+                            <td className="whitespace-nowrap left-0 bg-base-100">{zone.name}</td>
                             <td>
                                 <div className={"badge badge-outline badge-soft " + badgeColor(zone.type)}>
                                     {zone.type}</div>

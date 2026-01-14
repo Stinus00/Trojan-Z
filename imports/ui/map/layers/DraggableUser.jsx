@@ -3,9 +3,9 @@ import mapboxgl from 'mapbox-gl';
 
 mapboxgl.accessToken = 'YOUR_MAPBOX_TOKEN';
 
-export const DraggableUser = ({mapRef, setMarkerCoordinates}) => {
+export const DraggableUser = ({mapRef, coordinates, setMarkerCoordinates}) => {
     const markerRef = useRef(null);
-    const [active, setActive] = useState(false)
+    // const [active, setActive] = useState(true)
 
     useEffect(() => {
         if (!navigator.geolocation) return;
@@ -27,9 +27,7 @@ export const DraggableUser = ({mapRef, setMarkerCoordinates}) => {
                 console.log('User moved location to:', lng, lat);
 
                 setMarkerCoordinates([lng, lat])
-                setActive(true)
-                // Save wherever you want
-                // Meteor.call('user.updateLocation', lng, lat);
+                // setActive(true)
             });
         });
     }, []);
@@ -37,29 +35,13 @@ export const DraggableUser = ({mapRef, setMarkerCoordinates}) => {
     const clickFunction = () => {
         if (!markerRef.current) return;
 
-        console.warn("BANANA1")
-        navigator.geolocation.getCurrentPosition(
-            ({ coords }) => {
-                const position = [coords.longitude, coords.latitude];
+        markerRef.current.setLngLat(coordinates);
+        setMarkerCoordinates(coordinates)
 
-                markerRef.current.setLngLat(position);
-
-                setMarkerCoordinates(position)
-            },
-            (err) => {
-                console.error('Geolocation error:', err);
-            },
-            {
-                maximumAge: 0,
-                timeout: 10000,
-            }
-        );
-
-        console.warn("BANAN4")
-        setActive(false)
+        // setActive(false)
     }
 
-    if(active)
+    // if(active)
         return (
             <>
                 <button className={"btn btn-primary absolute bottom-10 right-5"}
