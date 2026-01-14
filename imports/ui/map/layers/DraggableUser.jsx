@@ -38,6 +38,12 @@ export const DraggableUser = ({mapRef, coordinates, setMarkerCoordinates}) => {
         markerRef.current.setLngLat(coordinates);
         setMarkerCoordinates(coordinates)
 
+        mapRef.current.flyTo({
+            center: coordinates,
+            essential: true,
+            zoom: 14
+        })
+
         // setActive(false)
     }
 

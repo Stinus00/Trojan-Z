@@ -67,7 +67,6 @@ Meteor.methods({
 
     async getNearbyPlayerPositions(ids) {
         check(ids, [String]);
-        console.log("ids:", ids)
 
         const players = await PlayersCollection.find(
             { _id: { $in: ids } },
