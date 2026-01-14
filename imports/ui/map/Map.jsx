@@ -38,7 +38,7 @@ export const MapboxMap = ({isAdmin}) => {
     const [coordinates, setCoordinates] = useState([0, 0])
     const [markerCoordinates, setMarkerCoordinates] = useState([0, 0])
     const [playerHeading, setPlayerHeading] = useState(0)
-    const detectionRadius = 200;
+    const detectionRadius = 100;
 
     const [clickedZone, setClickedZone] = useState(null)
     const [clickedPlayer, setClickedPlayer] = useState(null)
@@ -86,7 +86,6 @@ export const MapboxMap = ({isAdmin}) => {
             }
         )
     }
-
     getLngLat()
 
     let timeout = 5_000
