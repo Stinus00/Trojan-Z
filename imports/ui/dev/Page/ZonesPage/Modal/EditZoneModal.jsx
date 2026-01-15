@@ -135,11 +135,11 @@ const EditZoneModal = ({zone, openEditZoneModal, setOpenEditZoneModal, getZones}
                     placeholder="Type a number between 20 and 200"
                     min="20"
                     max="200"
-                    title="Must be between be 20 and 200"
+                    title="Must be between 20 and 200"
                     value={size}
                     onChange={(e) => changeSize(Number(e.target.value))}
                 />
-                <p className="validator-hint">Must be between be 20 and 200</p>
+                <p className="validator-hint">Must be between 20 and 200</p>
             </fieldset>
 
             <MapZone lngLat={lngLat} setLngLat={setLngLat}

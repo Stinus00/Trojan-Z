@@ -117,14 +117,14 @@ const AddZoneModal = ({openAddZoneModal, setOpenAddZoneModal, getZones}) => {
                     type="number"
                     className="input validator"
                     required
-                    placeholder="Type a number between 20 and 100"
+                    placeholder="Type a number between 20 and 200"
                     min="20"
-                    max="100"
-                    title="Must be between be 20 and 100"
+                    max="200"
+                    title="Must be between 20 and 200"
                     value={size}
                     onChange={(e) => changeSize(Number(e.target.value))}
                 />
-                <p className="validator-hint">Must be between be 20 and 100</p>
+                <p className="validator-hint">Must be between 20 and 200</p>
             </fieldset>
 
             <MapZone lngLat={lngLat} setLngLat={setLngLat}

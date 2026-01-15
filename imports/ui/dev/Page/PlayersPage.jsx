@@ -107,7 +107,7 @@ const PlayersPage = () => {
                                 ))}</td>
                                 <th>
                                     {editButton({onClick: () => editPlayerRoles(player), tooltip: 'Edit Roles'})}
-                                    {resetPasswordButton({onClick: () => alert('email sent (not really)')})}
+                                    {/*{resetPasswordButton({onClick: () => alert('email sent (not really)')})}*/}
                                     {deleteButton({onClick: () => deletePlayer(player._id)})}
                                 </th>
                             </tr>
